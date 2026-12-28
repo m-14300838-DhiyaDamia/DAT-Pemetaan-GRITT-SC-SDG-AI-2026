@@ -8,67 +8,76 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--panel:light-dark(#d5dbe0,#22272c);--soft:light-dark(#eef1f3,#1d2125);--ink:light-dark(#0b0d0f,#eef1f3);--mute:light-dark(#4a535b,#a7b0b8);--line:light-dark(#c3cad0,#343b42);--red:#e8251a;--redink:light-dark(#b8170e,#ff6a5f)}
+:root{color-scheme:light dark;--bg:light-dark(#f5f7fb,#121722);--card:light-dark(#ffffff,#1b2230);--panel:light-dark(#e8eef8,#202a3b);--soft:light-dark(#eef2f9,#18202d);--ink:light-dark(#14213a,#eef2f9);--mute:light-dark(#4d5a70,#a9b4c6);--line:light-dark(#d3dbe8,#2f3a4d);--navy:#0f2d5c;--navy2:#1d4a8f;--gold:#f2b705;--red:#d7261e;--redink:light-dark(#b3170f,#ff7a70);--green:#1a8c5a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;margin:0}
 .wrap{max-width:1240px;margin:0 auto;padding:0 18px}
-header{background:var(--panel);padding:28px 0 22px}
+header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:28px 0 0}
 header h1{font-size:clamp(28px,5vw,46px)}
-header p{margin:8px 0 0;color:var(--mute);max-width:62ch}
+header p{margin:8px 0 0;color:#dbe5f5}
+header h1{margin-top:14px}
+.brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font:600 14px Inter,sans-serif;color:#dbe5f5}
+.brand .logo{display:block;background:#fff;border-radius:10px;padding:4px 12px 6px;height:58px;overflow:hidden}
+.brand .logo img{display:block;height:58px;width:auto;margin-top:-9px}
+.finder-wrap{background:var(--card);border-bottom:1px solid var(--line);padding:4px 0 6px}
 .finder{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-input,select{font:16px Inter,sans-serif;padding:11px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:46px}
+input,select,textarea{font:16px Inter,sans-serif;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:46px}
 input{flex:1 1 260px}select{flex:1 1 220px}
-input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:14px 0 4px}
-.chips button{flex:none;font:600 14px Inter,sans-serif;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:9px 13px;min-height:44px;cursor:pointer}
-.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-main{padding:24px 0 10px}
+.chips button{flex:none;font:600 14px Inter,sans-serif;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 13px;min-height:44px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+main{padding:24px 0 10px;scroll-margin-top:64px}
 .course{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px}
 @media(max-width:860px){.course{grid-template-columns:minmax(0,1fr)}}
 .code{font:700 15px Inter,sans-serif;color:var(--redink)}
 .course h2{font-size:clamp(26px,4vw,38px);margin:4px 0 6px}
 .meta{color:var(--mute);margin:0 0 16px}
-.clo{border-top:1.5px solid var(--line);padding:14px 0;display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px}
-.clo .n{font:700 20px "Inter Tight",sans-serif}
+.clo{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;padding:14px;display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px}
+.clo .n{font:700 20px "Inter Tight",sans-serif;color:var(--navy2)}
 .clo .n small{display:block;font:500 13px Inter,sans-serif;color:var(--mute)}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
 .tag{font:600 13px Inter,sans-serif;padding:4px 9px;border-radius:6px;background:var(--soft);border:1px solid var(--line)}
-.tag.sc{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tag.sc{background:var(--navy);color:#fff;border-color:var(--navy)}
 .tag.gr{background:var(--red);color:#fff;border-color:var(--red)}
-.tag.sdg{background:#1a8c5a;color:#fff;border-color:#1a8c5a}
+.tag.sdg{background:var(--green);color:#fff;border-color:var(--green)}
 .tag.none{color:var(--mute);background:transparent;border-style:dashed}
 .asm{font-weight:600;margin:2px 0}
 .txt{color:var(--mute);font-size:15px;margin:4px 0 0}
-aside .box{background:var(--panel);border-radius:12px;padding:18px}
+aside .box{background:var(--panel);border-radius:14px;padding:18px;border-top:4px solid var(--gold)}
 aside h3{font-size:20px;margin-bottom:10px}
 .todo{list-style:none;margin:0;padding:0}
-.todo li{background:var(--bg);border-radius:8px;padding:10px 12px;margin-bottom:8px}
+.todo li{background:var(--card);border-radius:8px;padding:10px 12px;margin-bottom:8px}
 .todo b{display:block}
 .todo span{font-size:14px;color:var(--mute)}
 .steps{margin:14px 0 0;padding-left:20px;font-size:15px}
 .steps li{margin-bottom:4px}
 .empty{padding:40px 0;color:var(--mute)}
-section.legend{background:var(--soft);margin-top:26px;padding:26px 0}
+section.legend{background:var(--panel);margin-top:26px;padding:26px 0}
 .lg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px}
 .lg h3{font-size:20px;margin-bottom:8px}
 .lg dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:0}
 .lg dt{font-weight:700}.lg dd{margin:0}
 footer{padding:18px 0 30px;color:var(--mute);font-size:14px}
-nav.scroll{display:flex;gap:6px;padding:12px 0 0}
-nav.scroll a{font:600 14px Inter,sans-serif;color:var(--ink);text-decoration:none;border-bottom:2px solid transparent;padding:10px 8px;min-height:44px;white-space:nowrap}
-nav.scroll a:hover{border-color:var(--red)}
-.guide{padding:30px 0;border-top:1.5px solid var(--line)}
+nav.menu{position:sticky;top:0;z-index:10;background:var(--navy);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+nav.menu .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:none}
+nav.menu a{flex:none;font:600 14px Inter,sans-serif;color:#fff;text-decoration:none;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:10px 16px;min-height:44px;display:flex;align-items:center;white-space:nowrap}
+nav.menu a:hover{background:rgba(255,255,255,.24)}
+nav.menu a.on{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+nav.menu a.ai{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+nav.menu a.ai.on{background:#fff}
+.guide{padding:34px 0;border-top:1px solid var(--line);scroll-margin-top:64px}
+.guide h2{color:var(--navy2)}
 .guide h2{font-size:clamp(24px,3.6vw,34px);margin-bottom:10px}
-.guide p,.guide li{max-width:70ch}
 .guide ol,.guide ul{padding-left:22px}.guide li{margin-bottom:6px}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:22px}
-.card{background:var(--soft);border-radius:12px;padding:18px}
-.card h3{font-size:20px;margin-bottom:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 1px 3px rgba(15,45,92,.06)}
+.card h3{font-size:20px;margin-bottom:8px;color:var(--navy2)}
 .target{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
-.target div{background:var(--panel);border-radius:10px;padding:14px}
-.target b{display:block;font:700 30px "Inter Tight",sans-serif;line-height:1.1}
+.target div{background:var(--card);border-left:5px solid var(--gold);border-radius:10px;padding:14px}
+.target b{display:block;font:700 30px "Inter Tight",sans-serif;line-height:1.1;color:var(--navy2)}
 .target span{font-size:14px;color:var(--mute)}
 .vidp{width:100%;max-width:820px;border-radius:12px;background:#000;display:block}
 .shot{width:100%;border-radius:8px;display:block;margin-bottom:10px;border:1px solid var(--line)}
@@ -76,20 +85,43 @@ figcaption{font-size:15px}
 .ss{width:100%;max-width:820px;border-radius:12px;margin-top:14px;display:block}
 .vid{aspect-ratio:16/9;max-width:820px;background:var(--panel);border-radius:12px;display:grid;place-items:center;text-align:center;padding:20px;color:var(--mute)}
 .check{list-style:none;padding:0!important}.check li{padding-left:28px;position:relative}.check li::before{content:"";position:absolute;left:0;top:5px;width:16px;height:16px;border:2px solid var(--ink);border-radius:4px}
+#isytihar{scroll-margin-top:64px}
+.aibox{margin-top:22px;background:var(--card);border:1px solid var(--line);border-top:5px solid var(--gold);border-radius:14px;padding:20px}
+.aibox h3{font-size:22px;color:var(--navy2);margin-bottom:6px}
+.aibox .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin:14px 0}
+.aibox label.f{display:block;font-weight:600;margin-bottom:6px}
+.aibox input[type=text],.aibox textarea{width:100%}
+.aibox textarea{min-height:120px;resize:vertical;line-height:1.5}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{padding:10px 18px;min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;background:var(--card)}
+.seg input:checked+label{background:var(--navy);color:#fff}
+.seg input:focus-visible+label{outline:3px solid var(--gold);outline-offset:-3px}
+.tabq{background:var(--soft);border-radius:10px;padding:12px}
+.tabq b{display:block;margin-bottom:8px}
+.btn{font:700 16px Inter,sans-serif;background:var(--navy);color:#fff;border:0;border-radius:10px;padding:12px 22px;min-height:48px;cursor:pointer}
+.btn:disabled{opacity:.6;cursor:wait}
+.msg{margin:10px 0 0;font-weight:600}.msg.ok{color:var(--green)}.msg.err{color:var(--redink)}
+.saved{font-size:14px;color:var(--mute)}
+[hidden]{display:none!important}
 @media (prefers-reduced-motion:no-preference){.course{animation:f .2s ease-out}@keyframes f{from{opacity:.4;transform:translateY(4px)}}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
+<div class="brand"><span class="logo"><img src="https://www.uthm.edu.my/media/yootheme/cache/8a/uthm-official-portal-8a474f11.webp" onerror="this.onerror=null;this.src='https://www.uthm.edu.my/media/yootheme/cache/f7/uthm-official-portal-f784be96.png'" alt="Universiti Tun Hussein Onn Malaysia (UTHM)" width="152" height="56"></span><span>Pusat Pengajian Diploma · Diploma Teknologi Maklumat</span></div>
 <h1>Pemetaan CLO, SC dan GRITT</h1>
-<p>Rujukan penyelaras kursus Diploma Teknologi Maklumat (DAT). Pilih kursus anda untuk melihat CLO yang dipetakan kepada SC dan GRITT, dan penilaian yang perlu ditanda "Yes" dalam SAS. Panduan SAS, Lesson Plan dan AUTHOR ada di bawah.</p>
-<nav class="scroll" aria-label="Bahagian halaman"><a href="#pemetaan">Pemetaan kursus</a><a href="#sas">SAS</a><a href="#lesson-plan">Lesson Plan item 13</a><a href="#author">AUTHOR</a><a href="#video">Video</a><a href="#semak">Senarai semak</a></nav>
+<p>Rujukan penyelaras kursus Diploma Teknologi Maklumat (DAT). Pilih kursus anda untuk melihat CLO yang dipetakan kepada SC dan GRITT, penilaian yang perlu ditanda "Yes" dalam SAS, dan isytiharkan penggunaan AI kursus anda. Panduan SAS, Lesson Plan dan AUTHOR ada di bawah.</p>
+<div style="height:24px"></div>
+</div></header>
+<nav class="menu" aria-label="Menu halaman"><div class="wrap"><a href="#pemetaan">Pemetaan kursus</a><a href="#isytihar" class="ai">Isytihar AI</a><a href="#sas">SAS</a><a href="#lesson-plan">Lesson Plan item 13</a><a href="#author">AUTHOR</a><a href="#video">Video</a><a href="#semak">Senarai semak</a></div></nav>
+<div class="finder-wrap"><div class="wrap">
 <div class="finder">
 <input id="q" type="search" placeholder="Cari kod atau nama kursus, cth. DAT20103 atau Database" aria-label="Cari kursus" autocomplete="off">
 <select id="sel" aria-label="Pilih kursus"></select>
 </div>
 <div class="chips" id="sems" role="group" aria-label="Tapis ikut semester"></div>
-</div></header>
+</div></div>
 
 <main id="pemetaan"><div class="wrap" id="view"></div></main>
 
@@ -285,7 +317,7 @@ DAT30108|Industrial Training|5
 {
 const SC={SC1:'Systems Thinking',SC2:'Anticipatory',SC3:'Critical Thinking',SC4:'Strategic',SC5:'Collaboration',SC6:'Integrated Problem-solving',SC7:'Self-awareness',SC8:'Normative'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let C=[];let cur;
+let C=[];let cur;let AI={};let aiOK=false;let aiDone=false;
 for(const l of RAW.split('\n')){const p=l.split('|');if(p[0].startsWith('DAT')){cur={code:p[0],name:p[1],sem:p[2],clos:[]};C.push(cur)}else cur.clos.push({n:p[0],plo:p[1],sc:p[2],gr:p[3],asm:p[4],txt:p[5],sdg:p[6]||''})}
 const semName=s=>s==='0'?'Semester Khas':'Semester '+s;
 const q=document.getElementById('q'),sel=document.getElementById('sel'),sems=document.getElementById('sems'),view=document.getElementById('view');
@@ -296,6 +328,45 @@ function list(){const t=q.value.trim().toLowerCase().replace(/\s+/g,' ');const t
 return C.filter(c=>(semF==='all'||c.sem===semF)&&(!t||c.code.toLowerCase().includes(tt)||c.name.toLowerCase().includes(t)))}
 function fill(keep){const L=list();sel.innerHTML=L.length?L.map(c=>`<option value="${c.code}">${c.code} ${esc(c.name)}</option>`).join(''):'<option value="">Tiada kursus sepadan</option>';
 if(keep&&L.some(c=>c.code===keep))sel.value=keep;return L}
+
+const YN=['Ya','Tidak'];
+const TABS=[['lm','Learning Materials','Nota, slaid atau bahan PdP'],['ind','Individual Activities','Lab sheet, tugasan individu'],['grp','Group Activities','Projek atau aktiviti berkumpulan'],['asm','Assessment','Penilaian, rubrik']];
+function aiTag(code){const a=AI[code];if(!aiOK)return'';if(!a||!a.guna)return'AI: belum diisytihar';return a.guna==='Ya'?'AI: Ya':'AI: Tidak'}
+function seg(name,val,label){return `<div class="seg" role="radiogroup" aria-label="${esc(label)}">${YN.map((y,i)=>`<input type="radio" id="${name}_${i}" name="${name}" value="${y}"${val===y?' checked':''}><label for="${name}_${i}">${y}</label>`).join('')}</div>`}
+function aiForm(c){
+if(!SHEET_URL)return'';
+if(!aiOK)return aiDone?'':`<div class="aibox" id="isytihar"><h3>Isytihar penggunaan AI</h3><p class="saved">Borang sedang dimuatkan. Jika tidak muncul, muat semula halaman.</p></div>`;
+const a=AI[c.code];
+if(!a)return `<div class="aibox" id="isytihar"><h3>Isytihar penggunaan AI</h3><p class="saved">Kursus ini tiada dalam senarai pengisytiharan AI Sem 1 2026/2027. Hubungi Ketua Program DAT.</p></div>`;
+const st=a.tarikh?`Kali terakhir dikemas kini: ${esc(a.tarikh)}. Anda boleh ubah dan hantar semula.`:(a.guna?'Sudah diisi. Anda boleh ubah dan hantar semula.':'Belum diisytihar.');
+return `<div class="aibox" id="isytihar"><h3>Isytihar penggunaan AI: ${esc(c.code)}</h3>
+<p class="txt">Isi jika kursus ini benar-benar menggunakan AI dalam PdP (Advisory Note CAD). Pilih Ya pada tab AUTHOR yang ada bukti aktiviti AI, dan huraikan aktiviti itu secara ringkas. Jawapan disimpan terus dalam rekod pengisytiharan AI Sem 1 2026/2027.</p>
+<p class="saved">${st}</p>
+<form id="aif" data-code="${esc(c.code)}" novalidate>
+<div class="row"><div><label class="f" for="pen">Nama penyelaras</label><input type="text" id="pen" maxlength="120" autocomplete="name" value="${esc(a.pen)}" placeholder="Nama penuh penyelaras kursus"></div>
+<div><span class="f" style="display:block;font-weight:600;margin-bottom:6px">Kursus ini guna AI dalam PdP?</span>${seg('guna',a.guna,'Guna AI')}</div></div>
+<div id="aiya"${a.guna==='Ya'?'':' hidden'}>
+<p style="font-weight:600;margin:6px 0 0">Tab AUTHOR yang ada bukti aktiviti AI</p>
+<div class="row">${TABS.map(([k,t,h])=>`<div class="tabq"><b>${t}</b><span class="saved" style="display:block;margin:-4px 0 8px">${h}</span>${seg('t_'+k,a[k],t)}</div>`).join('')}</div>
+<label class="f" for="hur">Huraian aktiviti AI</label>
+<textarea id="hur" maxlength="1500" placeholder="Contoh: Dalam Lab 9, pelajar menggunakan plugin AI Attention Insight dalam Figma untuk menilai reka bentuk skrin.">${esc(a.hur)}</textarea>
+</div>
+<div style="margin-top:14px"><button class="btn" type="submit">Hantar pengisytiharan</button><p class="msg" role="status" aria-live="polite"></p></div>
+</form></div>`}
+view.addEventListener('change',e=>{if(e.target.name==='guna'){const y=document.getElementById('aiya');if(y)y.hidden=e.target.value!=='Ya'}});
+view.addEventListener('submit',e=>{const f=e.target;if(f.id!=='aif')return;e.preventDefault();
+const v=n=>(f.querySelector(`input[name="${n}"]:checked`)||{}).value||'';
+const d={code:f.dataset.code,pen:f.querySelector('#pen').value.trim(),guna:v('guna'),lm:v('t_lm'),ind:v('t_ind'),grp:v('t_grp'),asm:v('t_asm'),hur:f.querySelector('#hur').value.trim()};
+const m=f.querySelector('.msg'),b=f.querySelector('button');const err=t=>{m.className='msg err';m.textContent=t};
+if(!d.pen)return err('Sila isi nama penyelaras.');
+if(!d.guna)return err('Sila pilih Ya atau Tidak untuk Guna AI.');
+if(d.guna==='Ya'){if(![d.lm,d.ind,d.grp,d.asm].includes('Ya'))return err('Pilih Ya pada sekurang-kurangnya satu tab AUTHOR.');if(d.hur.length<10)return err('Sila huraikan aktiviti AI secara ringkas.')}
+b.disabled=true;m.className='msg';m.textContent='Menghantar...';
+fetch(SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).then(r=>r.json()).then(r=>{b.disabled=false;
+if(!r.ok)return err(r.error||'Tidak berjaya disimpan. Cuba lagi.');
+AI[d.code]=Object.assign({},d,{tarikh:r.tarikh});if(d.guna!=='Ya')Object.assign(AI[d.code],{lm:'',ind:'',grp:'',asm:'',hur:''});
+show(d.code);const m2=document.querySelector('#aif .msg');if(m2){m2.className='msg ok';m2.textContent='Terima kasih. Pengisytiharan AI '+d.code+' telah disimpan.'}
+}).catch(()=>{b.disabled=false;err('Tidak dapat dihantar. Semak sambungan internet dan cuba lagi.')})});
 function show(code){const c=C.find(x=>x.code===code);
 if(!c){view.innerHTML='<p class="empty">Tiada kursus sepadan. Cuba taip kod seperti DAT21303 atau sebahagian nama kursus.</p>';return}
 const marks=c.clos.filter(x=>x.sc||x.gr);
@@ -304,10 +375,10 @@ const rows=c.clos.map(x=>`<div class="clo"><div class="n">CLO${x.n}<small>PLO${x
 <p class="asm">${esc(x.asm)}</p><p class="txt">${esc(x.txt)}</p></div></div>`).join('');
 const todo=marks.length?marks.map(x=>`<li><b>CLO${x.n}: ${esc(x.asm)}</b><span>${[x.gr?'GRITT: Yes':'',x.sc?'SC: Yes ('+x.sc+')':''].filter(Boolean).join(' · ')}</span></li>`).join(''):'<li><b>Tiada penilaian perlu ditanda</b><span>Kekalkan GRITT dan SC pada nilai asal (NA, 0).</span></li>';
 view.innerHTML=`<div class="course"><div><div class="code">${c.code} · ${semName(c.sem)}</div><h2>${esc(c.name)}</h2>
-<p class="meta">${c.clos.length} CLO · ${c.clos.filter(x=>x.sc).length} dipetakan kepada SC · ${c.clos.filter(x=>x.gr).length} dipetakan kepada GRITT · ${c.clos.filter(x=>x.sdg).length} dipetakan kepada SDG</p>${rows}</div>
+<p class="meta">${c.clos.length} CLO · ${aiTag(c.code)?aiTag(c.code)+' · ':''}${c.clos.filter(x=>x.sc).length} dipetakan kepada SC · ${c.clos.filter(x=>x.gr).length} dipetakan kepada GRITT · ${c.clos.filter(x=>x.sdg).length} dipetakan kepada SDG</p>${rows}</div>
 <aside><div class="box"><h3>Yang perlu ditanda dalam SAS</h3><ul class="todo">${todo}</ul>
 ${c.clos.some(x=>x.sdg)?`<p class="txt" style="margin:8px 0 0"><b>SDG untuk AUTHOR:</b> ${esc([...new Set(c.clos.filter(x=>x.sdg).map(x=>'CLO'+x.n+' '+x.sdg))].join(', '))}. SDG direkod dalam AUTHOR dan Lesson Plan, bukan dalam SAS.</p>`:''}
-<ol class="steps"><li>Buka SAS, pilih <b>Co-ordinator Module</b>.</li><li>Pergi ke <b>Assessment List</b> dan tekan <b>Edit</b> pada penilaian di atas.</li><li>Tetapkan dropdown <b>GRITT</b> dan/atau <b>SC</b> kepada <b>Yes</b>, kemudian <b>Save</b>.</li><li>Penilaian lain: biarkan nilai asal.</li></ol></div></aside></div>`;
+<ol class="steps"><li>Buka SAS, pilih <b>Co-ordinator Module</b>.</li><li>Pergi ke <b>Assessment List</b> dan tekan <b>Edit</b> pada penilaian di atas.</li><li>Tetapkan dropdown <b>GRITT</b> dan/atau <b>SC</b> kepada <b>Yes</b>, kemudian <b>Save</b>.</li><li>Penilaian lain: biarkan nilai asal.</li></ol></div></aside></div>${aiForm(c)}`;
 
 try{localStorage.setItem('datpeta',c.code)}catch(e){}}
 sems.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;semF=b.dataset.s;for(const x of sems.children)x.setAttribute('aria-pressed',x===b);const L=fill(sel.value);if(L.length)show(sel.value);else show('')});
@@ -317,10 +388,10 @@ function boot(){let h=location.hash.slice(1).toUpperCase();let s='';try{s=localS
 const code=C.some(c=>c.code===h)?h:(C.some(c=>c.code===s)?s:C[0].code);fill(code);sel.value=code;show(code)}
 addEventListener('hashchange',()=>{const h=location.hash.slice(1).toUpperCase();if(C.some(c=>c.code===h)&&h!==sel.value){q.value='';fill(h);sel.value=h;show(h)}});
 boot();
-if(SHEET_URL){fetch(SHEET_URL).then(r=>r.json()).then(d=>{const L=(d.courses||[]).filter(c=>c&&c.code&&Array.isArray(c.clos)&&c.clos.length);if(!L.length)return;C=L.map(c=>({code:String(c.code),name:String(c.name||''),sem:String(c.sem||''),clos:c.clos.map(x=>({n:String(x.n||''),plo:String(x.plo||''),sc:String(x.sc||''),gr:String(x.gr||''),asm:String(x.asm||''),txt:String(x.txt||''),sdg:String(x.sdg||'')}))}));
+if(SHEET_URL){fetch(SHEET_URL).then(r=>r.json()).then(d=>{aiDone=true;if(d.ai&&typeof d.ai==='object'&&Object.keys(d.ai).length){AI=d.ai;aiOK=true}const L=(d.courses||[]).filter(c=>c&&c.code&&Array.isArray(c.clos)&&c.clos.length);if(!L.length){show(sel.value);return}C=L.map(c=>({code:String(c.code),name:String(c.name||''),sem:String(c.sem||''),clos:c.clos.map(x=>({n:String(x.n||''),plo:String(x.plo||''),sc:String(x.sc||''),gr:String(x.gr||''),asm:String(x.asm||''),txt:String(x.txt||''),sdg:String(x.sdg||'')}))}));
 const ss=['all',...new Set(C.map(c=>c.sem))].sort((a,b)=>a==='all'?-1:b==='all'?1:a-b);sems.innerHTML=ss.map(s=>`<button type="button" data-s="${esc(s)}" aria-pressed="${s===semF}">${s==='all'?'Semua':esc(semName(s))}</button>`).join('');
 const k=sel.value;fill(k);show(C.some(c=>c.code===k)?k:C[0].code);
-const t=d.updated?new Date(d.updated):new Date();document.getElementById('src').textContent='Sumber: terus dari sheet pemetaan CLO DAT, dibaca '+t.toLocaleString('ms-MY')+'.';}).catch(()=>{})}
+const t=d.updated?new Date(d.updated):new Date();document.getElementById('src').textContent='Sumber: terus dari sheet pemetaan CLO DAT, dibaca '+t.toLocaleString('ms-MY')+'.';}).catch(()=>{aiDone=true;show(sel.value)})}
 }
 </script>
 </body>
