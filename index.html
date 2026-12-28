@@ -226,7 +226,7 @@ dialog#intro h2{font-size:24px;color:var(--navy2);margin-bottom:10px}
 
 <dialog id="intro" aria-labelledby="introT">
 <h2 id="introT">Isytihar komponen AI kursus anda</h2>
-<p>Penyelaras kursus perlu mengisytiharkan komponen AI bagi kursus masing-masing untuk Semester 1 2026/2027.</p>
+<p>Penyelaras kursus perlu mengisytiharkan komponen AI dan status tugas (SAS, AUTHOR, Lesson Plan) bagi kursus masing-masing untuk Semester 1 2026/2027. Pengisytiharan dibuat sekali sahaja, dan boleh dikemas kini kemudian.</p>
 <p class="txt">Log masuk dengan akaun Google UTHM (e-mel @uthm.edu.my). Kursus anda akan dikenal pasti daripada e-mel, dan halaman ini akan terus memaparkan maklumat kursus anda.</p>
 <div class="dlgb"><a class="btn" id="introGo" style="display:inline-flex;align-items:center;text-decoration:none" href="#">Log masuk dan isytihar AI</a></div>
 </dialog>
@@ -349,8 +349,8 @@ function fill(keep){const L=list();sel.innerHTML=L.length?L.map(c=>`<option valu
 if(keep&&L.some(c=>c.code===keep))sel.value=keep;return L}
 
 function aiTag(code){return''}
-function aiForm(c){if(!AI_URL)return'';return `<h2>Isytihar penggunaan AI</h2><p>Pilih kursus anda di atas, kemudian buka borang. Isytihar sama ada kursus menggunakan AI dalam PdP, tab AUTHOR yang ada bukti aktiviti AI, dan huraian ringkas aktiviti itu.</p><div class="aibox"><div class="code">${esc(c.code)} · ${semName(c.sem)}</div><h3>${esc(c.name)}</h3>
-<p class="txt">Borang perlu log masuk akaun Google UTHM (e-mel @uthm.edu.my) dan hanya memaparkan kursus yang anda selaraskan. Jawapan dan e-mel anda disimpan terus dalam rekod Ketua Program. Anda boleh buka semula borang untuk mengubah jawapan.</p>
+function aiForm(c){if(!AI_URL)return'';return `<h2>Isytihar penggunaan AI</h2><p>Pilih kursus anda di atas, kemudian buka borang. Isytihar sama ada kursus menggunakan AI dalam PdP, tab AUTHOR yang ada bukti aktiviti AI, huraian ringkas aktiviti itu, dan status tugas SAS, AUTHOR dan Lesson Plan (Sudah atau Belum).</p>${BELUM?'<p class="txt" style="background:#fff7dc;border-left:4px solid var(--gold);padding:10px 12px;border-radius:8px">Masih ada tugas berstatus <b>Belum</b>. Buka semula borang dan tukar kepada Sudah selepas tugas itu siap.</p>':''}<div class="aibox"><div class="code">${esc(c.code)} · ${semName(c.sem)}</div><h3>${esc(c.name)}</h3>
+<p class="txt">Borang perlu log masuk akaun Google UTHM (e-mel @uthm.edu.my) dan hanya memaparkan kursus yang anda selaraskan. Jawapan dan e-mel anda disimpan terus dalam rekod Ketua Program. Anda boleh buka semula borang untuk mengubah jawapan, contohnya dari Belum kepada Sudah.</p>
 <p style="margin:14px 0 0"><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="${AI_URL}?isytihar=1${myCodes().includes(c.code)||KPU?'&code='+encodeURIComponent(c.code):''}">Buka borang isytihar AI ${myCodes().includes(c.code)||KPU?esc(c.code):'kursus saya'}</a></p></div>`}
 function show(code){const c=C.find(x=>x.code===code);
 if(!c){view.innerHTML='<p class="empty">Tiada kursus sepadan. Cuba taip kod seperti DAT21303 atau sebahagian nama kursus.</p>';return}
@@ -370,9 +370,9 @@ try{localStorage.setItem('datpeta',c.code)}catch(e){}if(typeof mineChips==='func
 sems.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;semF=b.dataset.s;for(const x of sems.children)x.setAttribute('aria-pressed',x===b);const L=fill(sel.value);if(L.length)show(sel.value);else show('')});
 q.addEventListener('input',()=>{const L=fill(sel.value);show(L.length?(L.length===1?L[0].code:sel.value):'')});
 sel.addEventListener('change',()=>show(sel.value));
-let MINE=null,KPU=false;
-try{const u=new URLSearchParams(location.search);if(u.has('mine')){localStorage.setItem('datpeta_mine',u.get('mine')||'-');localStorage.setItem('datpeta_kp',u.get('kp')?'1':'');history.replaceState(null,'',location.pathname+location.hash)}
-MINE=localStorage.getItem('datpeta_mine');KPU=!!localStorage.getItem('datpeta_kp')}catch(e){}
+let MINE=null,KPU=false,DONE=false,BELUM=false;
+try{const u=new URLSearchParams(location.search);if(u.has('mine')){localStorage.setItem('datpeta_mine',u.get('mine')||'-');localStorage.setItem('datpeta_kp',u.get('kp')?'1':'');if(u.has('done'))localStorage.setItem('datpeta_done',u.get('done')==='1'?'1':'');if(u.has('belum'))localStorage.setItem('datpeta_belum',u.get('belum')==='1'?'1':'');history.replaceState(null,'',location.pathname+location.hash)}
+MINE=localStorage.getItem('datpeta_mine');KPU=!!localStorage.getItem('datpeta_kp');DONE=!!localStorage.getItem('datpeta_done');BELUM=!!localStorage.getItem('datpeta_belum')}catch(e){}
 const myCodes=()=>MINE&&MINE!=='-'?MINE.split(',').filter(Boolean):[];
 const TABS=['pemetaan','isytihar','sas','lesson-plan','author','video','semak'];
 function tab(t,scroll){if(!TABS.includes(t))t='pemetaan';
@@ -388,8 +388,8 @@ function mineChips(){const el=document.getElementById('mine');const L=myCodes().
 el.hidden=false;el.innerHTML='<span>Kursus saya:</span>'+L.map(x=>{const c=C.find(y=>y.code===x);return `<button type="button" data-c="${x}" aria-pressed="${sel.value===x}">${x} ${esc(c.name)}</button>`}).join('')}
 document.getElementById('mine').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;q.value='';semF='all';for(const x of sems.children)x.setAttribute('aria-pressed',x.dataset.s==='all');fill(b.dataset.c);sel.value=b.dataset.c;show(b.dataset.c)});
 boot();
-{const d=document.getElementById('intro');const go=document.getElementById('introGo');go.href=AI_URL+'?isytihar=1';
-if(!MINE&&AI_URL&&d.showModal){d.showModal();d.addEventListener('cancel',e=>e.preventDefault())}}
+{const d=document.getElementById('intro');const go=document.getElementById('introGo');go.href=AI_URL+'?isytihar=1&intro=1';
+if(!DONE&&AI_URL&&d.showModal){d.showModal();d.addEventListener('cancel',e=>e.preventDefault())}}
 if(SHEET_URL){fetch(SHEET_URL).then(r=>r.json()).then(d=>{const L=(d.courses||[]).filter(c=>c&&c.code&&Array.isArray(c.clos)&&c.clos.length);if(!L.length){show(sel.value);return}C=L.map(c=>({code:String(c.code),name:String(c.name||''),sem:String(c.sem||''),clos:c.clos.map(x=>({n:String(x.n||''),plo:String(x.plo||''),sc:String(x.sc||''),gr:String(x.gr||''),asm:String(x.asm||''),txt:String(x.txt||''),sdg:String(x.sdg||'')}))}));
 const ss=['all',...new Set(C.map(c=>c.sem))].sort((a,b)=>a==='all'?-1:b==='all'?1:a-b);sems.innerHTML=ss.map(s=>`<button type="button" data-s="${esc(s)}" aria-pressed="${s===semF}">${s==='all'?'Semua':esc(semName(s))}</button>`).join('');
 const k=sel.value;fill(k);show(C.some(c=>c.code===k)?k:C[0].code);
