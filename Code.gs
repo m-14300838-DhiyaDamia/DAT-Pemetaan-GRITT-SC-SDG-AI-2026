@@ -1,19 +1,21 @@
 // Apps Script terikat pada Google Sheet pemetaan (Extensions > Apps Script).
 // Dua deployment Web app daripada kod yang sama:
 //  1. Awam (Execute as: Me, Access: Anyone): doGet tanpa ?code => JSON pemetaan CLO, baca sahaja.
-//  2. UTHM sahaja (Execute as: Me, Access: Anyone within uthm.edu.my): doGet?code=DATxxxxx => borang isytihar AI.
-//     Jawapan disimpan ke sheet "Pengisytiharan AI Kursus DAT Sem 1 2026-2027" bersama e-mel penghantar.
+//  2. UTHM sahaja (Execute as: Me, Access: Anyone within UTHM Staff): doGet?isytihar=1 => borang isytihar AI bagi kursus
+//     yang penyelarasnya ialah e-mel yang log masuk (lajur K). KP boleh isi semua kursus.
+//     Jawapan disimpan ke sheet "Pengisytiharan AI Kursus DAT Sem 1 2026-2027" bersama e-mel penghantar (lajur L).
 const TAB = 'CLO MQF2024-2026 GRITT NEW CAD';
 const AI_ID = '1qmvxXBuQ5FcDCGUMv1yQ5MCOVGQo9RCajn4CtVDXhro';
 const AI_TAB = 'Pengisytiharan AI';
-const AI_FIRST = 5;   // baris kursus pertama. Lajur: A kod, B nama, C penyelaras, D Guna AI, E-H tab AUTHOR, I huraian, J tarikh, K oleh
+const AI_FIRST = 5;   // baris kursus pertama. Lajur: A kod, B nama, C penyelaras, D Guna AI, E-H tab AUTHOR, I huraian, J tarikh, K e-mel penyelaras, L dikemas kini oleh
+const KP = ['rosfuzah@uthm.edu.my'];
 const DOMAIN = '@uthm.edu.my';
 const PAGE = 'https://m-14300838-dhiyadamia.github.io/DAT-Pemetaan-GRITT-SC-SDG-AI-2026/';
 const cl = s => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 function doGet(e) {
-  if (e && e.parameter && e.parameter.code) return aiPage_(String(e.parameter.code));
+  if (e && e.parameter && (e.parameter.isytihar || e.parameter.code)) return aiPage_(String(e.parameter.code || ''));
   const sh = SpreadsheetApp.getActive().getSheetByName(TAB);
   const v = sh.getRange(5, 1, sh.getLastRow() - 4, 26).getDisplayValues();
   const out = [];
@@ -44,6 +46,18 @@ function uthmEmail_() {
   return em.endsWith(DOMAIN) ? em : '';
 }
 
+function rows_(sh) {
+  const n = sh.getLastRow() - AI_FIRST + 1;
+  if (n < 1) return [];
+  return sh.getRange(AI_FIRST, 1, n, 12).getDisplayValues().map((r, i) => ({
+    row: AI_FIRST + i, code: cl(r[0]).replace(/\s/g, '').toUpperCase(), name: cl(r[1]), pen: cl(r[2]), guna: cl(r[3]),
+    lm: cl(r[4]), ind: cl(r[5]), grp: cl(r[6]), asm: cl(r[7]), hur: String(r[8] || '').trim(), tarikh: cl(r[9]),
+    emails: cl(r[10]).toLowerCase().split(/[\s,;]+/).filter(Boolean), oleh: cl(r[11])
+  })).filter(x => /^DAT\d{5}$/.test(x.code));
+}
+
+function canEdit_(x, em) { return KP.includes(em) || x.emails.includes(em); }
+
 function findRow_(sh, code) {
   const n = sh.getLastRow() - AI_FIRST + 1;
   if (n < 1) return -1;
@@ -58,16 +72,23 @@ function shell_(title, body) {
 }
 
 function aiPage_(raw) {
-  const code = cl(raw).replace(/\s/g, '').toUpperCase();
-  const back = '<p><a href="' + PAGE + '#' + esc(code) + '" target="_top">Kembali ke halaman pemetaan</a></p>';
+  const want = cl(raw).replace(/\s/g, '').toUpperCase();
   const em = uthmEmail_();
+  let back = '<p><a href="' + PAGE + '#isytihar" target="_top">Kembali ke halaman pemetaan</a></p>';
   if (!em) return shell_('Pengisytiharan AI', '<h1>Log masuk akaun UTHM</h1><p>Borang ini hanya untuk akaun Google UTHM. Log masuk dengan e-mel @uthm.edu.my dan buka pautan ini semula.</p>' + back);
-  if (!/^DAT\d{5}$/.test(code)) return shell_('Pengisytiharan AI', '<h1>Kod kursus tidak sah</h1>' + back);
   const sh = SpreadsheetApp.openById(AI_ID).getSheetByName(AI_TAB);
-  const row = findRow_(sh, code);
-  if (row < 0) return shell_('Pengisytiharan AI', '<h1>' + esc(code) + '</h1><p>Kursus ini tiada dalam senarai pengisytiharan AI Sem 1 2026/2027. Hubungi Ketua Program DAT.</p>' + back);
-  const r = sh.getRange(row, 1, 1, 11).getDisplayValues()[0];
-  const a = { code, name: cl(r[1]), pen: cl(r[2]), guna: cl(r[3]), lm: cl(r[4]), ind: cl(r[5]), grp: cl(r[6]), asm: cl(r[7]), hur: String(r[8] || '').trim(), tarikh: cl(r[9]), oleh: cl(r[10]) };
+  const all = rows_(sh);
+  const mine = all.filter(x => canEdit_(x, em));
+  const own = all.filter(x => x.emails.includes(em)).map(x => x.code);
+  back = '<p><a class="btn" style="display:inline-block;text-decoration:none" href="' + PAGE + '?mine=' + (own.length ? own.join(',') : '-') + (KP.includes(em) ? '&kp=1' : '') + '#' + (own[0] || 'pemetaan') + '" target="_top">' + (own.length ? 'Lihat pemetaan kursus saya' : 'Ke halaman pemetaan') + '</a></p>';
+  if (!mine.length) return shell_('Pengisytiharan AI', '<h1>Tiada kursus untuk e-mel ini</h1><p>Anda log masuk sebagai ' + esc(em) + ', tetapi e-mel ini tidak tersenarai sebagai penyelaras mana-mana kursus DAT untuk Sem 1 2026/2027. Jika anda penyelaras kursus, hubungi Ketua Program DAT.</p>' + back);
+  let a = want ? mine.find(x => x.code === want) : (mine.length === 1 ? mine[0] : null);
+  if (want && !a) return shell_('Pengisytiharan AI', '<h1>' + esc(want) + '</h1><p>Anda tidak tersenarai sebagai penyelaras kursus ini. Hubungi Ketua Program DAT jika ini tidak betul.</p>' + back);
+  if (!a) {
+    const list = mine.map(x => '<li><a href="' + ScriptApp.getService().getUrl() + '?isytihar=1&code=' + x.code + '" target="_top"><b>' + x.code + '</b> ' + esc(x.name) + '</a> <span class="mute">' + (x.guna ? '(sudah diisi: ' + esc(x.guna) + ')' : '(belum diisytihar)') + '</span></li>').join('');
+    return shell_('Pengisytiharan AI', '<h1>Kursus anda</h1><p class="mute">Anda log masuk sebagai ' + esc(em) + '. Pilih kursus untuk isytihar penggunaan AI.</p><ul class="list">' + list + '</ul>' + back);
+  }
+  const code = a.code;
   const yn = ['Ya', 'Tidak'];
   const seg = (name, val, label) => '<div class="seg" role="radiogroup" aria-label="' + esc(label) + '">' + yn.map((y, i) => '<input type="radio" id="' + name + i + '" name="' + name + '" value="' + y + '"' + (val === y ? ' checked' : '') + '><label for="' + name + i + '">' + y + '</label>').join('') + '</div>';
   const tabs = [['lm', 'Learning Materials', 'Nota, slaid atau bahan PdP'], ['ind', 'Individual Activities', 'Lab sheet, tugasan individu'], ['grp', 'Group Activities', 'Projek atau aktiviti berkumpulan'], ['asm', 'Assessment', 'Penilaian, rubrik']];
@@ -81,7 +102,7 @@ function aiPage_(raw) {
     tabs.map(t => '<div class="tq"><b>' + t[1] + '</b><span class="mute">' + t[2] + '</span>' + seg('t_' + t[0], a[t[0]], t[1]) + '</div>').join('') + '</div>' +
     '<label class="f" for="hur">Huraian aktiviti AI</label><textarea id="hur" maxlength="1500" placeholder="Contoh: Dalam Lab 9, pelajar menggunakan plugin AI Attention Insight dalam Figma untuk menilai reka bentuk skrin.">' + esc(a.hur) + '</textarea></div>' +
     '<p><button class="btn" type="submit">Hantar pengisytiharan</button></p><p id="m" class="msg" role="status" aria-live="polite"></p></form>' + back +
-    '<script>' + JS_.replace('__CODE__', code) + '</script>';
+    (mine.length > 1 ? '<p><a href="' + ScriptApp.getService().getUrl() + '?isytihar=1" target="_top">Lihat semua kursus anda</a></p>' : '') + '<script>' + JS_.replace('__CODE__', code) + '</script>';
   return shell_('Isytihar AI ' + code, body);
 }
 
@@ -110,15 +131,18 @@ function saveAi(d) {
   lock.waitLock(10000);
   try {
     const sh = SpreadsheetApp.openById(AI_ID).getSheetByName(AI_TAB);
-    const row = findRow_(sh, code);
-    if (row < 0) return { ok: false, error: 'Kursus ini tiada dalam senarai pengisytiharan AI.' };
-    if (!cl(sh.getRange(AI_FIRST - 1, 11).getDisplayValue())) {
-      sh.getRange(AI_FIRST - 1, 10).copyTo(sh.getRange(AI_FIRST - 1, 11), SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
-      sh.getRange(AI_FIRST - 1, 11).setValue('Dikemas kini oleh');
+    const x = rows_(sh).find(r => r.code === code);
+    if (!x) return { ok: false, error: 'Kursus ini tiada dalam senarai pengisytiharan AI.' };
+    if (!canEdit_(x, em)) return { ok: false, error: 'Anda tidak tersenarai sebagai penyelaras kursus ini. Hubungi Ketua Program DAT.' };
+    const row = x.row;
+    if (!cl(sh.getRange(AI_FIRST - 1, 12).getDisplayValue())) {
+      sh.getRange(AI_FIRST - 1, 10).copyTo(sh.getRange(AI_FIRST - 1, 11, 1, 2), SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
+      sh.getRange(AI_FIRST - 1, 12).setValue('Dikemas kini oleh');
     }
     const tarikh = Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'd/M/yyyy HH:mm');
     sh.getRange(row, 3).setValue(pen);
-    sh.getRange(row, 4, 1, 8).setValues([[guna, tabs[0], tabs[1], tabs[2], tabs[3], hur, tarikh, em]]);
+    sh.getRange(row, 4, 1, 7).setValues([[guna, tabs[0], tabs[1], tabs[2], tabs[3], hur, tarikh]]);
+    sh.getRange(row, 12).setValue(em);
     return { ok: true, code, tarikh, oleh: em };
   } finally {
     lock.releaseLock();
@@ -139,7 +163,7 @@ const CSS_ = [
   '.seg input:checked+label{background:var(--navy);color:#fff}.seg input:focus-visible+label,input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}',
   '.tq{background:var(--soft);border-radius:10px;padding:12px}.tq b{display:block}.tq .mute{display:block;margin-bottom:8px}',
   '.btn{font:700 16px system-ui,sans-serif;background:var(--navy);color:#fff;border:0;border-radius:10px;padding:12px 22px;min-height:48px;cursor:pointer}.btn:disabled{opacity:.6}',
-  '.msg{font-weight:600}.msg.ok{color:var(--green)}.msg.err{color:var(--red)}[hidden]{display:none!important}a{color:var(--navy2);font-weight:600}'
+  '.list{padding-left:20px}.list li{margin:8px 0}.msg{font-weight:600}.msg.ok{color:var(--green)}.msg.err{color:var(--red)}[hidden]{display:none!important}a{color:var(--navy2);font-weight:600}'
 ].join('');
 
 const JS_ = [

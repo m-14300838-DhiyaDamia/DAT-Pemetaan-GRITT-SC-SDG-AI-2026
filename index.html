@@ -30,6 +30,8 @@ input{flex:1 1 260px}select{flex:1 1 220px}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:14px 0 4px}
 .chips button{flex:none;font:600 14px Inter,sans-serif;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 13px;min-height:44px;cursor:pointer}
+.chips.mine{padding-top:12px;align-items:center}.chips.mine span{font:600 14px Inter,sans-serif;color:var(--mute);flex:none}
+.chips.mine button{background:light-dark(#fff6d6,#3a3112);border-color:var(--gold)}
 .chips button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
 main{padding:24px 0 10px;scroll-margin-top:64px}
 .course{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px}
@@ -127,6 +129,7 @@ dialog#intro h2{font-size:24px;color:var(--navy2);margin-bottom:10px}
 <input id="q" type="search" placeholder="Cari kod atau nama kursus, cth. DAT20103 atau Database" aria-label="Cari kursus" autocomplete="off">
 <select id="sel" aria-label="Pilih kursus"></select>
 </div>
+<div class="chips mine" id="mine" role="group" aria-label="Kursus saya" hidden></div>
 <div class="chips" id="sems" role="group" aria-label="Tapis ikut semester"></div>
 </div></div>
 
@@ -224,8 +227,8 @@ dialog#intro h2{font-size:24px;color:var(--navy2);margin-bottom:10px}
 <dialog id="intro" aria-labelledby="introT">
 <h2 id="introT">Isytihar komponen AI kursus anda</h2>
 <p>Penyelaras kursus perlu mengisytiharkan komponen AI bagi kursus masing-masing untuk Semester 1 2026/2027.</p>
-<p class="txt">Pilih kursus anda, kemudian buka borang di tab <b>Isytihar AI</b>. Perlu log masuk akaun Google UTHM.</p>
-<div class="dlgb"><button type="button" class="btn" id="introGo">Isytihar AI sekarang</button><button type="button" class="btn2" id="introX">Tutup</button></div>
+<p class="txt">Log masuk dengan akaun Google UTHM (e-mel @uthm.edu.my). Kursus anda akan dikenal pasti daripada e-mel, dan halaman ini akan terus memaparkan maklumat kursus anda.</p>
+<div class="dlgb"><a class="btn" id="introGo" style="display:inline-flex;align-items:center;text-decoration:none" href="#">Log masuk dan isytihar AI</a></div>
 </dialog>
 <script>
 // URL Web App Apps Script (Deploy > Web app). Biarkan kosong untuk guna data simpanan di bawah.
@@ -347,8 +350,8 @@ if(keep&&L.some(c=>c.code===keep))sel.value=keep;return L}
 
 function aiTag(code){return''}
 function aiForm(c){if(!AI_URL)return'';return `<h2>Isytihar penggunaan AI</h2><p>Pilih kursus anda di atas, kemudian buka borang. Isytihar sama ada kursus menggunakan AI dalam PdP, tab AUTHOR yang ada bukti aktiviti AI, dan huraian ringkas aktiviti itu.</p><div class="aibox"><div class="code">${esc(c.code)} · ${semName(c.sem)}</div><h3>${esc(c.name)}</h3>
-<p class="txt">Borang dibuka dalam tab baharu dan perlu log masuk akaun Google UTHM (e-mel @uthm.edu.my). Jawapan dan e-mel anda disimpan terus dalam rekod Ketua Program. Anda boleh buka semula borang untuk mengubah jawapan.</p>
-<p style="margin:14px 0 0"><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="${AI_URL}?code=${encodeURIComponent(c.code)}" target="_blank" rel="noopener">Buka borang isytihar AI ${esc(c.code)}</a></p></div>`}
+<p class="txt">Borang perlu log masuk akaun Google UTHM (e-mel @uthm.edu.my) dan hanya memaparkan kursus yang anda selaraskan. Jawapan dan e-mel anda disimpan terus dalam rekod Ketua Program. Anda boleh buka semula borang untuk mengubah jawapan.</p>
+<p style="margin:14px 0 0"><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="${AI_URL}?isytihar=1${myCodes().includes(c.code)||KPU?'&code='+encodeURIComponent(c.code):''}">Buka borang isytihar AI ${myCodes().includes(c.code)||KPU?esc(c.code):'kursus saya'}</a></p></div>`}
 function show(code){const c=C.find(x=>x.code===code);
 if(!c){view.innerHTML='<p class="empty">Tiada kursus sepadan. Cuba taip kod seperti DAT21303 atau sebahagian nama kursus.</p>';return}
 const marks=c.clos.filter(x=>x.sc||x.gr);
@@ -363,10 +366,14 @@ ${c.clos.some(x=>x.sdg)?`<p class="txt" style="margin:8px 0 0"><b>SDG untuk AUTH
 <ol class="steps"><li>Buka SAS, pilih <b>Co-ordinator Module</b>.</li><li>Pergi ke <b>Assessment List</b> dan tekan <b>Edit</b> pada penilaian di atas.</li><li>Tetapkan dropdown <b>GRITT</b> dan/atau <b>SC</b> kepada <b>Yes</b>, kemudian <b>Save</b>.</li><li>Penilaian lain: biarkan nilai asal.</li></ol></div></aside></div>`;
 document.getElementById('aiview').innerHTML=aiForm(c);
 
-try{localStorage.setItem('datpeta',c.code)}catch(e){}}
+try{localStorage.setItem('datpeta',c.code)}catch(e){}if(typeof mineChips==='function')mineChips()}
 sems.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;semF=b.dataset.s;for(const x of sems.children)x.setAttribute('aria-pressed',x===b);const L=fill(sel.value);if(L.length)show(sel.value);else show('')});
 q.addEventListener('input',()=>{const L=fill(sel.value);show(L.length?(L.length===1?L[0].code:sel.value):'')});
 sel.addEventListener('change',()=>show(sel.value));
+let MINE=null,KPU=false;
+try{const u=new URLSearchParams(location.search);if(u.has('mine')){localStorage.setItem('datpeta_mine',u.get('mine')||'-');localStorage.setItem('datpeta_kp',u.get('kp')?'1':'');history.replaceState(null,'',location.pathname+location.hash)}
+MINE=localStorage.getItem('datpeta_mine');KPU=!!localStorage.getItem('datpeta_kp')}catch(e){}
+const myCodes=()=>MINE&&MINE!=='-'?MINE.split(',').filter(Boolean):[];
 const TABS=['pemetaan','isytihar','sas','lesson-plan','author','video','semak'];
 function tab(t,scroll){if(!TABS.includes(t))t='pemetaan';
 document.querySelectorAll('[data-tab]').forEach(el=>el.hidden=el.dataset.tab!==t);
@@ -375,13 +382,14 @@ document.querySelectorAll('nav.menu a').forEach(a=>{const on=a.getAttribute('hre
 if(scroll)window.scrollTo({top:document.querySelector('header').offsetHeight,behavior:'instant'})}
 document.querySelector('nav.menu').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();const t=a.getAttribute('href').slice(1);history.replaceState(null,'','#'+t);tab(t,true)});
 function boot(){let h=location.hash.slice(1).toUpperCase();let s='';try{s=localStorage.getItem('datpeta')||''}catch(e){}
-const code=C.some(c=>c.code===h)?h:(C.some(c=>c.code===s)?s:C[0].code);fill(code);sel.value=code;show(code);tab(location.hash.slice(1).toLowerCase(),false)}
+const own=myCodes().find(x=>C.some(c=>c.code===x));const code=C.some(c=>c.code===h)?h:(own||(C.some(c=>c.code===s)?s:C[0].code));fill(code);sel.value=code;show(code);tab(location.hash.slice(1).toLowerCase(),false)}
 addEventListener('hashchange',()=>{const h=location.hash.slice(1).toUpperCase();if(C.some(c=>c.code===h)){if(h!==sel.value){q.value='';fill(h);sel.value=h;show(h)}tab('pemetaan',false)}else tab(h.toLowerCase(),false)});
+function mineChips(){const el=document.getElementById('mine');const L=myCodes().filter(x=>C.some(c=>c.code===x));if(!L.length){el.hidden=true;return}
+el.hidden=false;el.innerHTML='<span>Kursus saya:</span>'+L.map(x=>{const c=C.find(y=>y.code===x);return `<button type="button" data-c="${x}" aria-pressed="${sel.value===x}">${x} ${esc(c.name)}</button>`}).join('')}
+document.getElementById('mine').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;q.value='';semF='all';for(const x of sems.children)x.setAttribute('aria-pressed',x.dataset.s==='all');fill(b.dataset.c);sel.value=b.dataset.c;show(b.dataset.c)});
 boot();
-{const d=document.getElementById('intro');let seen='';try{seen=localStorage.getItem('datpeta_intro')||''}catch(e){}
-const done=()=>{try{localStorage.setItem('datpeta_intro','1')}catch(e){}d.close()};
-if(!seen&&d.showModal){d.showModal();document.getElementById('introX').addEventListener('click',done);d.addEventListener('cancel',()=>{try{localStorage.setItem('datpeta_intro','1')}catch(e){}});
-document.getElementById('introGo').addEventListener('click',()=>{done();history.replaceState(null,'','#isytihar');tab('isytihar',true)})}}
+{const d=document.getElementById('intro');const go=document.getElementById('introGo');go.href=AI_URL+'?isytihar=1';
+if(!MINE&&AI_URL&&d.showModal){d.showModal();d.addEventListener('cancel',e=>e.preventDefault())}}
 if(SHEET_URL){fetch(SHEET_URL).then(r=>r.json()).then(d=>{const L=(d.courses||[]).filter(c=>c&&c.code&&Array.isArray(c.clos)&&c.clos.length);if(!L.length){show(sel.value);return}C=L.map(c=>({code:String(c.code),name:String(c.name||''),sem:String(c.sem||''),clos:c.clos.map(x=>({n:String(x.n||''),plo:String(x.plo||''),sc:String(x.sc||''),gr:String(x.gr||''),asm:String(x.asm||''),txt:String(x.txt||''),sdg:String(x.sdg||'')}))}));
 const ss=['all',...new Set(C.map(c=>c.sem))].sort((a,b)=>a==='all'?-1:b==='all'?1:a-b);sems.innerHTML=ss.map(s=>`<button type="button" data-s="${esc(s)}" aria-pressed="${s===semF}">${s==='all'?'Semua':esc(semName(s))}</button>`).join('');
 const k=sel.value;fill(k);show(C.some(c=>c.code===k)?k:C[0].code);
