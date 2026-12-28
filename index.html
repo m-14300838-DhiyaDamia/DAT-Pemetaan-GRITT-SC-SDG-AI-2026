@@ -66,9 +66,9 @@ footer{padding:18px 0 30px;color:var(--mute);font-size:14px}
 nav.menu{position:sticky;top:0;z-index:10;background:light-dark(rgba(234,241,251,.94),rgba(24,35,58,.94));backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 nav.menu .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:none}
 nav.menu a{flex:none;font:600 14px Inter,sans-serif;color:#fff;text-decoration:none;background:var(--navy2);border:1px solid var(--navy2);border-radius:999px;padding:10px 16px;min-height:44px;display:flex;align-items:center;white-space:nowrap}
-nav.menu a:hover{background:var(--navy)}
-nav.menu a.on{background:var(--gold);color:var(--navy);border-color:var(--gold)}
-nav.menu a.ai{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+nav.menu a{transition:background .15s,transform .15s,box-shadow .15s}
+nav.menu a:hover{background:var(--navy);transform:translateY(-2px);box-shadow:0 4px 10px rgba(15,45,92,.28)}
+nav.menu a.on,nav.menu a.on:hover{background:var(--gold);color:var(--navy);border-color:var(--gold);box-shadow:0 3px 8px rgba(242,183,5,.45)}
 .guide{padding:34px 0;border-top:1px solid var(--line);scroll-margin-top:64px}
 .guide h2{color:var(--navy2)}
 .guide h2{font-size:clamp(24px,3.6vw,34px);margin-bottom:10px}
@@ -87,7 +87,7 @@ figcaption{font-size:15px}
 .vid{aspect-ratio:16/9;max-width:820px;background:var(--panel);border-radius:12px;display:grid;place-items:center;text-align:center;padding:20px;color:var(--mute)}
 .check{list-style:none;padding:0!important}.check li{padding-left:28px;position:relative}.check li::before{content:"";position:absolute;left:0;top:5px;width:16px;height:16px;border:2px solid var(--ink);border-radius:4px}
 #isytihar{scroll-margin-top:64px}
-.aibox{margin-top:22px;background:var(--card);border:1px solid var(--line);border-top:5px solid var(--gold);border-radius:14px;padding:20px}
+.aibox{margin-top:14px;background:var(--card);border:1px solid var(--line);border-top:5px solid var(--gold);border-radius:14px;padding:20px}
 .aibox h3{font-size:22px;color:var(--navy2);margin-bottom:6px}
 .aibox .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin:14px 0}
 .aibox label.f{display:block;font-weight:600;margin-bottom:6px}
@@ -105,18 +105,24 @@ figcaption{font-size:15px}
 .msg{margin:10px 0 0;font-weight:600}.msg.ok{color:var(--green)}.msg.err{color:var(--redink)}
 .saved{font-size:14px;color:var(--mute)}
 [hidden]{display:none!important}
+dialog#intro{border:0;border-top:6px solid var(--gold);border-radius:16px;padding:24px;max-width:min(92vw,480px);background:var(--card);color:var(--ink);box-shadow:0 20px 50px rgba(15,45,92,.35)}
+dialog#intro::backdrop{background:rgba(15,45,92,.45)}
+dialog#intro h2{font-size:24px;color:var(--navy2);margin-bottom:10px}
+.dlgb{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn2{font:600 16px Inter,sans-serif;background:transparent;color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:12px 20px;min-height:48px;cursor:pointer}
+.btn2:hover{background:var(--soft)}.btn:hover{background:var(--navy2)}
 @media (prefers-reduced-motion:no-preference){.course{animation:f .2s ease-out}@keyframes f{from{opacity:.4;transform:translateY(4px)}}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-<div class="brand"><span class="logo"><img src="https://www.uthm.edu.my/media/yootheme/cache/8a/uthm-official-portal-8a474f11.webp" onerror="this.onerror=null;this.src='https://www.uthm.edu.my/media/yootheme/cache/f7/uthm-official-portal-f784be96.png'" alt="UTHM" width="152" height="56"></span><span>Diploma Teknologi Maklumat</span></div>
+<div class="brand"><span class="logo"><img src="https://www.uthm.edu.my/media/yootheme/cache/8a/uthm-official-portal-8a474f11.webp" onerror="this.onerror=null;this.src='https://www.uthm.edu.my/media/yootheme/cache/f7/uthm-official-portal-f784be96.png'" alt="UTHM" width="152" height="56"></span><span>Diploma Teknologi Maklumat (DAT)</span></div>
 <h1>Pemetaan CLO, SC dan GRITT</h1>
 <p>Rujukan penyelaras kursus Diploma Teknologi Maklumat (DAT). Pilih kursus anda untuk melihat CLO yang dipetakan kepada SC dan GRITT, penilaian yang perlu ditanda "Yes" dalam SAS, dan isytiharkan penggunaan AI kursus anda. Panduan SAS, Lesson Plan dan AUTHOR ada di bawah.</p>
 <div style="height:24px"></div>
 </div></header>
 <nav class="menu" aria-label="Menu halaman"><div class="wrap"><a href="#pemetaan">Pemetaan kursus</a><a href="#isytihar" class="ai">Isytihar AI</a><a href="#sas">SAS</a><a href="#lesson-plan">Lesson Plan item 13</a><a href="#author">AUTHOR</a><a href="#video">Video</a><a href="#semak">Senarai semak</a></div></nav>
-<div class="finder-wrap"><div class="wrap">
+<div class="finder-wrap" id="finder"><div class="wrap">
 <div class="finder">
 <input id="q" type="search" placeholder="Cari kod atau nama kursus, cth. DAT20103 atau Database" aria-label="Cari kursus" autocomplete="off">
 <select id="sel" aria-label="Pilih kursus"></select>
@@ -124,10 +130,12 @@ figcaption{font-size:15px}
 <div class="chips" id="sems" role="group" aria-label="Tapis ikut semester"></div>
 </div></div>
 
-<main id="pemetaan"><div class="wrap" id="view"></div></main>
+<main id="pemetaan" data-tab="pemetaan"><div class="wrap" id="view"></div></main>
+
+<section class="guide" id="isytihar" data-tab="isytihar"><div class="wrap" id="aiview"></div></section>
 
 
-<section class="guide" id="sas"><div class="wrap">
+<section class="guide" id="sas" data-tab="sas"><div class="wrap">
 <h2>Tugas penyelaras semester ini</h2>
 <p>Setiap penyelaras kursus DAT ada dua tugas: aktifkan GRITT dan SC pada penilaian yang dipetakan dalam SAS, dan rekod SDG dan AI dalam Lesson Plan serta AUTHOR. Semua tetapan SAS mesti siap sebelum markah pentaksiran semester ini mula diisi.</p>
 <div class="target"><div><b>100% · 80%</b><span>GRITT: semua pelajar, markah minimum 80% daripada markah penuh</span></div><div><b>50% · 55%</b><span>SC: separuh pelajar, markah minimum 55% (gred C ke atas)</span></div></div>
@@ -144,7 +152,7 @@ figcaption{font-size:15px}
 <li>Kursus tanpa SC kekal NA dan 0. Nilai sasaran GRITT dalam TCIS tidak diubah.</li></ul></div>
 </div></div></section>
 
-<section class="guide" id="lesson-plan"><div class="wrap">
+<section class="guide" id="lesson-plan" data-tab="lesson-plan"><div class="wrap">
 <h2>Lesson Plan (RPP04), item 13</h2>
 <p>Kursus yang melaksanakan SDG atau AI dalam PdP perlu menyatakannya dalam item 13 Lesson Plan (Memo Akademik PPD Bil. 7/2026). Elemen GRITT juga boleh dinyatakan di situ, mengikut Advisory Note CAD.</p>
 <div class="cols">
@@ -157,7 +165,7 @@ figcaption{font-size:15px}
 <li><b>AI</b> bermaksud aktiviti PdP yang menggunakan AI generatif, contohnya pelajar sumbang saran dengan alat AI. Rujuk dokumen Amalan Baik Penggunaan Kecerdasan Buatan Generatif (KBG) dalam Pendidikan UTHM di laman web CAD.</li></ul></div>
 </div></div></section>
 
-<section class="guide" id="author"><div class="wrap">
+<section class="guide" id="author" data-tab="author"><div class="wrap">
 <h2>Platform AUTHOR</h2>
 <p>Muat naik bukti aktiviti SDG dan AI dalam tab yang sesuai. Data AUTHOR digunakan untuk laporan pelaksanaan SDG dan AI di peringkat program.</p>
 <div class="cols">
@@ -173,13 +181,13 @@ figcaption{font-size:15px}
 <p>Gambar daripada slaid Bengkel Lesson Plan Sem 1 2026/2027. Tatacara AUTHOR diterangkan dalam taklimat CAD pada 21 September 2026. Pautan rakaman ada dalam Advisory Note CAD.</p>
 </div></section>
 
-<section class="guide" id="video"><div class="wrap">
+<section class="guide" id="video" data-tab="video"><div class="wrap">
 <h2>Video penerangan</h2>
 <p>Video 4 minit 48 saat: GRITT, SC, SDG dan AI, dan langkah dalam Lesson Plan, AUTHOR dan SAS.</p>
 <video class="vidp" src="taklimat.mp4" controls preload="metadata" playsinline></video>
 </div></section>
 
-<section class="guide" id="semak"><div class="wrap">
+<section class="guide" id="semak" data-tab="semak"><div class="wrap">
 <h2>Senarai semak sebelum mengisi markah</h2>
 <ul class="check">
 <li>Saya telah semak pemetaan kursus saya di halaman ini.</li>
@@ -191,7 +199,7 @@ figcaption{font-size:15px}
 <img class="ss" src="senarai-semak.png" alt="Senarai semak penyelaras kursus: semak pemetaan, item 13 Lesson Plan, bukti dalam AUTHOR, GRITT dan SC Yes dalam SAS, siap sebelum markah diisi" loading="lazy">
 </div></section>
 
-<section class="legend"><div class="wrap lg">
+<section class="legend" data-tab="pemetaan"><div class="wrap lg">
 <div><h3>GRITT</h3><dl>
 <dt>G</dt><dd>Global Thinking</dd>
 <dt>R</dt><dd>Resilient</dd>
@@ -213,9 +221,15 @@ figcaption{font-size:15px}
 
 <footer><div class="wrap"><span id="src">Sumber: fail pemetaan CLO kursus teras DAT (tab CLO MQF2024-2026 GRITT NEW CAD), salinan 28 Disember 2026.</span> Sebarang pertanyaan, hubungi Ketua Program DAT.</div></footer>
 
+<dialog id="intro" aria-labelledby="introT">
+<h2 id="introT">Isytihar komponen AI kursus anda</h2>
+<p>Penyelaras kursus perlu mengisytiharkan komponen AI bagi kursus masing-masing untuk Semester 1 2026/2027.</p>
+<p class="txt">Pilih kursus anda, kemudian buka borang di tab <b>Isytihar AI</b>. Perlu log masuk akaun Google UTHM.</p>
+<div class="dlgb"><button type="button" class="btn" id="introGo">Isytihar AI sekarang</button><button type="button" class="btn2" id="introX">Tutup</button></div>
+</dialog>
 <script>
 // URL Web App Apps Script (Deploy > Web app). Biarkan kosong untuk guna data simpanan di bawah.
-const AI_URL='';
+const AI_URL='https://script.google.com/a/macros/uthm.edu.my/s/AKfycbxLxGySP7rAqeHuy5feBcYzh0eqnRtvECUTvVyzUaO4MHfFqt7JkbXF4iT-B0lDOu2G/exec';
 const SHEET_URL='https://script.google.com/macros/s/AKfycbzG7W7n7NfYHJQ9RwsL6cQSNi8BiF8_gmqsdWJH-L03sUVGiIo54R7u0mVk84GStyhn/exec';
 // Data simpanan (sandaran) dibaca dari tab CLO MQF2024-2026 GRITT NEW CAD pada 28 Dis 2026.
 const RAW=`DAT10003|Ethics and Safety in Computing|0
@@ -332,8 +346,8 @@ function fill(keep){const L=list();sel.innerHTML=L.length?L.map(c=>`<option valu
 if(keep&&L.some(c=>c.code===keep))sel.value=keep;return L}
 
 function aiTag(code){return''}
-function aiForm(c){if(!AI_URL)return'';return `<div class="aibox" id="isytihar"><h3>Isytihar penggunaan AI: ${esc(c.code)}</h3>
-<p class="txt">Penyelaras kursus mengisytiharkan sama ada kursus ini menggunakan AI dalam PdP, tab AUTHOR yang ada bukti aktiviti AI, dan huraian ringkas aktiviti itu. Borang dibuka dalam tab baharu dan perlu log masuk akaun Google UTHM. Jawapan disimpan terus dalam rekod Ketua Program.</p>
+function aiForm(c){if(!AI_URL)return'';return `<h2>Isytihar penggunaan AI</h2><p>Pilih kursus anda di atas, kemudian buka borang. Isytihar sama ada kursus menggunakan AI dalam PdP, tab AUTHOR yang ada bukti aktiviti AI, dan huraian ringkas aktiviti itu.</p><div class="aibox"><div class="code">${esc(c.code)} · ${semName(c.sem)}</div><h3>${esc(c.name)}</h3>
+<p class="txt">Borang dibuka dalam tab baharu dan perlu log masuk akaun Google UTHM (e-mel @uthm.edu.my). Jawapan dan e-mel anda disimpan terus dalam rekod Ketua Program. Anda boleh buka semula borang untuk mengubah jawapan.</p>
 <p style="margin:14px 0 0"><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="${AI_URL}?code=${encodeURIComponent(c.code)}" target="_blank" rel="noopener">Buka borang isytihar AI ${esc(c.code)}</a></p></div>`}
 function show(code){const c=C.find(x=>x.code===code);
 if(!c){view.innerHTML='<p class="empty">Tiada kursus sepadan. Cuba taip kod seperti DAT21303 atau sebahagian nama kursus.</p>';return}
@@ -346,16 +360,28 @@ view.innerHTML=`<div class="course"><div><div class="code">${c.code} · ${semNam
 <p class="meta">${c.clos.length} CLO · ${aiTag(c.code)?aiTag(c.code)+' · ':''}${c.clos.filter(x=>x.sc).length} dipetakan kepada SC · ${c.clos.filter(x=>x.gr).length} dipetakan kepada GRITT · ${c.clos.filter(x=>x.sdg).length} dipetakan kepada SDG</p>${rows}</div>
 <aside><div class="box"><h3>Yang perlu ditanda dalam SAS</h3><ul class="todo">${todo}</ul>
 ${c.clos.some(x=>x.sdg)?`<p class="txt" style="margin:8px 0 0"><b>SDG untuk AUTHOR:</b> ${esc([...new Set(c.clos.filter(x=>x.sdg).map(x=>'CLO'+x.n+' '+x.sdg))].join(', '))}. SDG direkod dalam AUTHOR dan Lesson Plan, bukan dalam SAS.</p>`:''}
-<ol class="steps"><li>Buka SAS, pilih <b>Co-ordinator Module</b>.</li><li>Pergi ke <b>Assessment List</b> dan tekan <b>Edit</b> pada penilaian di atas.</li><li>Tetapkan dropdown <b>GRITT</b> dan/atau <b>SC</b> kepada <b>Yes</b>, kemudian <b>Save</b>.</li><li>Penilaian lain: biarkan nilai asal.</li></ol></div></aside></div>${aiForm(c)}`;
+<ol class="steps"><li>Buka SAS, pilih <b>Co-ordinator Module</b>.</li><li>Pergi ke <b>Assessment List</b> dan tekan <b>Edit</b> pada penilaian di atas.</li><li>Tetapkan dropdown <b>GRITT</b> dan/atau <b>SC</b> kepada <b>Yes</b>, kemudian <b>Save</b>.</li><li>Penilaian lain: biarkan nilai asal.</li></ol></div></aside></div>`;
+document.getElementById('aiview').innerHTML=aiForm(c);
 
 try{localStorage.setItem('datpeta',c.code)}catch(e){}}
 sems.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;semF=b.dataset.s;for(const x of sems.children)x.setAttribute('aria-pressed',x===b);const L=fill(sel.value);if(L.length)show(sel.value);else show('')});
 q.addEventListener('input',()=>{const L=fill(sel.value);show(L.length?(L.length===1?L[0].code:sel.value):'')});
 sel.addEventListener('change',()=>show(sel.value));
+const TABS=['pemetaan','isytihar','sas','lesson-plan','author','video','semak'];
+function tab(t,scroll){if(!TABS.includes(t))t='pemetaan';
+document.querySelectorAll('[data-tab]').forEach(el=>el.hidden=el.dataset.tab!==t);
+document.getElementById('finder').hidden=!(t==='pemetaan'||t==='isytihar');
+document.querySelectorAll('nav.menu a').forEach(a=>{const on=a.getAttribute('href')==='#'+t;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+if(scroll)window.scrollTo({top:document.querySelector('header').offsetHeight,behavior:'instant'})}
+document.querySelector('nav.menu').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();const t=a.getAttribute('href').slice(1);history.replaceState(null,'','#'+t);tab(t,true)});
 function boot(){let h=location.hash.slice(1).toUpperCase();let s='';try{s=localStorage.getItem('datpeta')||''}catch(e){}
-const code=C.some(c=>c.code===h)?h:(C.some(c=>c.code===s)?s:C[0].code);fill(code);sel.value=code;show(code)}
-addEventListener('hashchange',()=>{const h=location.hash.slice(1).toUpperCase();if(C.some(c=>c.code===h)&&h!==sel.value){q.value='';fill(h);sel.value=h;show(h)}});
+const code=C.some(c=>c.code===h)?h:(C.some(c=>c.code===s)?s:C[0].code);fill(code);sel.value=code;show(code);tab(location.hash.slice(1).toLowerCase(),false)}
+addEventListener('hashchange',()=>{const h=location.hash.slice(1).toUpperCase();if(C.some(c=>c.code===h)){if(h!==sel.value){q.value='';fill(h);sel.value=h;show(h)}tab('pemetaan',false)}else tab(h.toLowerCase(),false)});
 boot();
+{const d=document.getElementById('intro');let seen='';try{seen=localStorage.getItem('datpeta_intro')||''}catch(e){}
+const done=()=>{try{localStorage.setItem('datpeta_intro','1')}catch(e){}d.close()};
+if(!seen&&d.showModal){d.showModal();document.getElementById('introX').addEventListener('click',done);d.addEventListener('cancel',()=>{try{localStorage.setItem('datpeta_intro','1')}catch(e){}});
+document.getElementById('introGo').addEventListener('click',()=>{done();history.replaceState(null,'','#isytihar');tab('isytihar',true)})}}
 if(SHEET_URL){fetch(SHEET_URL).then(r=>r.json()).then(d=>{const L=(d.courses||[]).filter(c=>c&&c.code&&Array.isArray(c.clos)&&c.clos.length);if(!L.length){show(sel.value);return}C=L.map(c=>({code:String(c.code),name:String(c.name||''),sem:String(c.sem||''),clos:c.clos.map(x=>({n:String(x.n||''),plo:String(x.plo||''),sc:String(x.sc||''),gr:String(x.gr||''),asm:String(x.asm||''),txt:String(x.txt||''),sdg:String(x.sdg||'')}))}));
 const ss=['all',...new Set(C.map(c=>c.sem))].sort((a,b)=>a==='all'?-1:b==='all'?1:a-b);sems.innerHTML=ss.map(s=>`<button type="button" data-s="${esc(s)}" aria-pressed="${s===semF}">${s==='all'?'Semua':esc(semName(s))}</button>`).join('');
 const k=sel.value;fill(k);show(C.some(c=>c.code===k)?k:C[0].code);
