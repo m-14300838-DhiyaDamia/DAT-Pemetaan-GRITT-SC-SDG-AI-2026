@@ -14,14 +14,16 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;margin:0}
 .wrap{max-width:1240px;margin:0 auto;padding:0 18px}
-header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:28px 0 0}
+header{background:linear-gradient(180deg,light-dark(#ffffff,#121722) 0%,light-dark(#eaf1fb,#18233a) 100%);padding:24px 0 0}
 header h1{font-size:clamp(28px,5vw,46px)}
-header p{margin:8px 0 0;color:#dbe5f5}
+header p{margin:8px 0 0;color:var(--mute)}
+header h1{color:var(--navy2)}
 header h1{margin-top:14px}
-.brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font:600 14px Inter,sans-serif;color:#dbe5f5}
-.brand .logo{display:block;background:#fff;border-radius:10px;padding:4px 12px 6px;height:58px;overflow:hidden}
-.brand .logo img{display:block;height:58px;width:auto;margin-top:-9px}
-.finder-wrap{background:var(--card);border-bottom:1px solid var(--line);padding:4px 0 6px}
+.brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font:600 14px Inter,sans-serif;color:var(--mute)}
+.brand .logo{display:block;height:52px;overflow:hidden;padding-right:14px;border-right:2px solid var(--gold)}
+.brand .logo img{display:block;height:69px;width:auto;margin-top:-17px}
+@media (prefers-color-scheme:dark){.brand .logo{background:#fff;border-radius:8px;padding:0 8px;border:0}}
+.finder-wrap{background:linear-gradient(180deg,light-dark(#e3ecf9,#18233a),var(--bg));padding:4px 0 6px}
 .finder{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 input,select,textarea{font:16px Inter,sans-serif;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:46px}
 input{flex:1 1 260px}select{flex:1 1 220px}
@@ -61,13 +63,12 @@ section.legend{background:var(--panel);margin-top:26px;padding:26px 0}
 .lg dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:0}
 .lg dt{font-weight:700}.lg dd{margin:0}
 footer{padding:18px 0 30px;color:var(--mute);font-size:14px}
-nav.menu{position:sticky;top:0;z-index:10;background:var(--navy);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+nav.menu{position:sticky;top:0;z-index:10;background:light-dark(rgba(234,241,251,.94),rgba(24,35,58,.94));backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 nav.menu .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:none}
-nav.menu a{flex:none;font:600 14px Inter,sans-serif;color:#fff;text-decoration:none;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:10px 16px;min-height:44px;display:flex;align-items:center;white-space:nowrap}
-nav.menu a:hover{background:rgba(255,255,255,.24)}
+nav.menu a{flex:none;font:600 14px Inter,sans-serif;color:#fff;text-decoration:none;background:var(--navy2);border:1px solid var(--navy2);border-radius:999px;padding:10px 16px;min-height:44px;display:flex;align-items:center;white-space:nowrap}
+nav.menu a:hover{background:var(--navy)}
 nav.menu a.on{background:var(--gold);color:var(--navy);border-color:var(--gold)}
 nav.menu a.ai{background:var(--gold);color:var(--navy);border-color:var(--gold)}
-nav.menu a.ai.on{background:#fff}
 .guide{padding:34px 0;border-top:1px solid var(--line);scroll-margin-top:64px}
 .guide h2{color:var(--navy2)}
 .guide h2{font-size:clamp(24px,3.6vw,34px);margin-bottom:10px}
@@ -109,7 +110,7 @@ figcaption{font-size:15px}
 </head>
 <body>
 <header><div class="wrap">
-<div class="brand"><span class="logo"><img src="https://www.uthm.edu.my/media/yootheme/cache/8a/uthm-official-portal-8a474f11.webp" onerror="this.onerror=null;this.src='https://www.uthm.edu.my/media/yootheme/cache/f7/uthm-official-portal-f784be96.png'" alt="Universiti Tun Hussein Onn Malaysia (UTHM)" width="152" height="56"></span><span>Pusat Pengajian Diploma · Diploma Teknologi Maklumat</span></div>
+<div class="brand"><span class="logo"><img src="https://www.uthm.edu.my/media/yootheme/cache/8a/uthm-official-portal-8a474f11.webp" onerror="this.onerror=null;this.src='https://www.uthm.edu.my/media/yootheme/cache/f7/uthm-official-portal-f784be96.png'" alt="UTHM" width="152" height="56"></span><span>Diploma Teknologi Maklumat</span></div>
 <h1>Pemetaan CLO, SC dan GRITT</h1>
 <p>Rujukan penyelaras kursus Diploma Teknologi Maklumat (DAT). Pilih kursus anda untuk melihat CLO yang dipetakan kepada SC dan GRITT, penilaian yang perlu ditanda "Yes" dalam SAS, dan isytiharkan penggunaan AI kursus anda. Panduan SAS, Lesson Plan dan AUTHOR ada di bawah.</p>
 <div style="height:24px"></div>
@@ -214,6 +215,7 @@ figcaption{font-size:15px}
 
 <script>
 // URL Web App Apps Script (Deploy > Web app). Biarkan kosong untuk guna data simpanan di bawah.
+const AI_URL='';
 const SHEET_URL='https://script.google.com/macros/s/AKfycbzG7W7n7NfYHJQ9RwsL6cQSNi8BiF8_gmqsdWJH-L03sUVGiIo54R7u0mVk84GStyhn/exec';
 // Data simpanan (sandaran) dibaca dari tab CLO MQF2024-2026 GRITT NEW CAD pada 28 Dis 2026.
 const RAW=`DAT10003|Ethics and Safety in Computing|0
@@ -317,7 +319,7 @@ DAT30108|Industrial Training|5
 {
 const SC={SC1:'Systems Thinking',SC2:'Anticipatory',SC3:'Critical Thinking',SC4:'Strategic',SC5:'Collaboration',SC6:'Integrated Problem-solving',SC7:'Self-awareness',SC8:'Normative'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let C=[];let cur;let AI={};let aiOK=false;let aiDone=false;
+let C=[];let cur;
 for(const l of RAW.split('\n')){const p=l.split('|');if(p[0].startsWith('DAT')){cur={code:p[0],name:p[1],sem:p[2],clos:[]};C.push(cur)}else cur.clos.push({n:p[0],plo:p[1],sc:p[2],gr:p[3],asm:p[4],txt:p[5],sdg:p[6]||''})}
 const semName=s=>s==='0'?'Semester Khas':'Semester '+s;
 const q=document.getElementById('q'),sel=document.getElementById('sel'),sems=document.getElementById('sems'),view=document.getElementById('view');
@@ -329,44 +331,10 @@ return C.filter(c=>(semF==='all'||c.sem===semF)&&(!t||c.code.toLowerCase().inclu
 function fill(keep){const L=list();sel.innerHTML=L.length?L.map(c=>`<option value="${c.code}">${c.code} ${esc(c.name)}</option>`).join(''):'<option value="">Tiada kursus sepadan</option>';
 if(keep&&L.some(c=>c.code===keep))sel.value=keep;return L}
 
-const YN=['Ya','Tidak'];
-const TABS=[['lm','Learning Materials','Nota, slaid atau bahan PdP'],['ind','Individual Activities','Lab sheet, tugasan individu'],['grp','Group Activities','Projek atau aktiviti berkumpulan'],['asm','Assessment','Penilaian, rubrik']];
-function aiTag(code){const a=AI[code];if(!aiOK)return'';if(!a||!a.guna)return'AI: belum diisytihar';return a.guna==='Ya'?'AI: Ya':'AI: Tidak'}
-function seg(name,val,label){return `<div class="seg" role="radiogroup" aria-label="${esc(label)}">${YN.map((y,i)=>`<input type="radio" id="${name}_${i}" name="${name}" value="${y}"${val===y?' checked':''}><label for="${name}_${i}">${y}</label>`).join('')}</div>`}
-function aiForm(c){
-if(!SHEET_URL)return'';
-if(!aiOK)return aiDone?'':`<div class="aibox" id="isytihar"><h3>Isytihar penggunaan AI</h3><p class="saved">Borang sedang dimuatkan. Jika tidak muncul, muat semula halaman.</p></div>`;
-const a=AI[c.code];
-if(!a)return `<div class="aibox" id="isytihar"><h3>Isytihar penggunaan AI</h3><p class="saved">Kursus ini tiada dalam senarai pengisytiharan AI Sem 1 2026/2027. Hubungi Ketua Program DAT.</p></div>`;
-const st=a.tarikh?`Kali terakhir dikemas kini: ${esc(a.tarikh)}. Anda boleh ubah dan hantar semula.`:(a.guna?'Sudah diisi. Anda boleh ubah dan hantar semula.':'Belum diisytihar.');
-return `<div class="aibox" id="isytihar"><h3>Isytihar penggunaan AI: ${esc(c.code)}</h3>
-<p class="txt">Isi jika kursus ini benar-benar menggunakan AI dalam PdP (Advisory Note CAD). Pilih Ya pada tab AUTHOR yang ada bukti aktiviti AI, dan huraikan aktiviti itu secara ringkas. Jawapan disimpan terus dalam rekod pengisytiharan AI Sem 1 2026/2027.</p>
-<p class="saved">${st}</p>
-<form id="aif" data-code="${esc(c.code)}" novalidate>
-<div class="row"><div><label class="f" for="pen">Nama penyelaras</label><input type="text" id="pen" maxlength="120" autocomplete="name" value="${esc(a.pen)}" placeholder="Nama penuh penyelaras kursus"></div>
-<div><span class="f" style="display:block;font-weight:600;margin-bottom:6px">Kursus ini guna AI dalam PdP?</span>${seg('guna',a.guna,'Guna AI')}</div></div>
-<div id="aiya"${a.guna==='Ya'?'':' hidden'}>
-<p style="font-weight:600;margin:6px 0 0">Tab AUTHOR yang ada bukti aktiviti AI</p>
-<div class="row">${TABS.map(([k,t,h])=>`<div class="tabq"><b>${t}</b><span class="saved" style="display:block;margin:-4px 0 8px">${h}</span>${seg('t_'+k,a[k],t)}</div>`).join('')}</div>
-<label class="f" for="hur">Huraian aktiviti AI</label>
-<textarea id="hur" maxlength="1500" placeholder="Contoh: Dalam Lab 9, pelajar menggunakan plugin AI Attention Insight dalam Figma untuk menilai reka bentuk skrin.">${esc(a.hur)}</textarea>
-</div>
-<div style="margin-top:14px"><button class="btn" type="submit">Hantar pengisytiharan</button><p class="msg" role="status" aria-live="polite"></p></div>
-</form></div>`}
-view.addEventListener('change',e=>{if(e.target.name==='guna'){const y=document.getElementById('aiya');if(y)y.hidden=e.target.value!=='Ya'}});
-view.addEventListener('submit',e=>{const f=e.target;if(f.id!=='aif')return;e.preventDefault();
-const v=n=>(f.querySelector(`input[name="${n}"]:checked`)||{}).value||'';
-const d={code:f.dataset.code,pen:f.querySelector('#pen').value.trim(),guna:v('guna'),lm:v('t_lm'),ind:v('t_ind'),grp:v('t_grp'),asm:v('t_asm'),hur:f.querySelector('#hur').value.trim()};
-const m=f.querySelector('.msg'),b=f.querySelector('button');const err=t=>{m.className='msg err';m.textContent=t};
-if(!d.pen)return err('Sila isi nama penyelaras.');
-if(!d.guna)return err('Sila pilih Ya atau Tidak untuk Guna AI.');
-if(d.guna==='Ya'){if(![d.lm,d.ind,d.grp,d.asm].includes('Ya'))return err('Pilih Ya pada sekurang-kurangnya satu tab AUTHOR.');if(d.hur.length<10)return err('Sila huraikan aktiviti AI secara ringkas.')}
-b.disabled=true;m.className='msg';m.textContent='Menghantar...';
-fetch(SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).then(r=>r.json()).then(r=>{b.disabled=false;
-if(!r.ok)return err(r.error||'Tidak berjaya disimpan. Cuba lagi.');
-AI[d.code]=Object.assign({},d,{tarikh:r.tarikh});if(d.guna!=='Ya')Object.assign(AI[d.code],{lm:'',ind:'',grp:'',asm:'',hur:''});
-show(d.code);const m2=document.querySelector('#aif .msg');if(m2){m2.className='msg ok';m2.textContent='Terima kasih. Pengisytiharan AI '+d.code+' telah disimpan.'}
-}).catch(()=>{b.disabled=false;err('Tidak dapat dihantar. Semak sambungan internet dan cuba lagi.')})});
+function aiTag(code){return''}
+function aiForm(c){if(!AI_URL)return'';return `<div class="aibox" id="isytihar"><h3>Isytihar penggunaan AI: ${esc(c.code)}</h3>
+<p class="txt">Penyelaras kursus mengisytiharkan sama ada kursus ini menggunakan AI dalam PdP, tab AUTHOR yang ada bukti aktiviti AI, dan huraian ringkas aktiviti itu. Borang dibuka dalam tab baharu dan perlu log masuk akaun Google UTHM. Jawapan disimpan terus dalam rekod Ketua Program.</p>
+<p style="margin:14px 0 0"><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="${AI_URL}?code=${encodeURIComponent(c.code)}" target="_blank" rel="noopener">Buka borang isytihar AI ${esc(c.code)}</a></p></div>`}
 function show(code){const c=C.find(x=>x.code===code);
 if(!c){view.innerHTML='<p class="empty">Tiada kursus sepadan. Cuba taip kod seperti DAT21303 atau sebahagian nama kursus.</p>';return}
 const marks=c.clos.filter(x=>x.sc||x.gr);
@@ -388,10 +356,10 @@ function boot(){let h=location.hash.slice(1).toUpperCase();let s='';try{s=localS
 const code=C.some(c=>c.code===h)?h:(C.some(c=>c.code===s)?s:C[0].code);fill(code);sel.value=code;show(code)}
 addEventListener('hashchange',()=>{const h=location.hash.slice(1).toUpperCase();if(C.some(c=>c.code===h)&&h!==sel.value){q.value='';fill(h);sel.value=h;show(h)}});
 boot();
-if(SHEET_URL){fetch(SHEET_URL).then(r=>r.json()).then(d=>{aiDone=true;if(d.ai&&typeof d.ai==='object'&&Object.keys(d.ai).length){AI=d.ai;aiOK=true}const L=(d.courses||[]).filter(c=>c&&c.code&&Array.isArray(c.clos)&&c.clos.length);if(!L.length){show(sel.value);return}C=L.map(c=>({code:String(c.code),name:String(c.name||''),sem:String(c.sem||''),clos:c.clos.map(x=>({n:String(x.n||''),plo:String(x.plo||''),sc:String(x.sc||''),gr:String(x.gr||''),asm:String(x.asm||''),txt:String(x.txt||''),sdg:String(x.sdg||'')}))}));
+if(SHEET_URL){fetch(SHEET_URL).then(r=>r.json()).then(d=>{const L=(d.courses||[]).filter(c=>c&&c.code&&Array.isArray(c.clos)&&c.clos.length);if(!L.length){show(sel.value);return}C=L.map(c=>({code:String(c.code),name:String(c.name||''),sem:String(c.sem||''),clos:c.clos.map(x=>({n:String(x.n||''),plo:String(x.plo||''),sc:String(x.sc||''),gr:String(x.gr||''),asm:String(x.asm||''),txt:String(x.txt||''),sdg:String(x.sdg||'')}))}));
 const ss=['all',...new Set(C.map(c=>c.sem))].sort((a,b)=>a==='all'?-1:b==='all'?1:a-b);sems.innerHTML=ss.map(s=>`<button type="button" data-s="${esc(s)}" aria-pressed="${s===semF}">${s==='all'?'Semua':esc(semName(s))}</button>`).join('');
 const k=sel.value;fill(k);show(C.some(c=>c.code===k)?k:C[0].code);
-const t=d.updated?new Date(d.updated):new Date();document.getElementById('src').textContent='Sumber: terus dari sheet pemetaan CLO DAT, dibaca '+t.toLocaleString('ms-MY')+'.';}).catch(()=>{aiDone=true;show(sel.value)})}
+const t=d.updated?new Date(d.updated):new Date();document.getElementById('src').textContent='Sumber: terus dari sheet pemetaan CLO DAT, dibaca '+t.toLocaleString('ms-MY')+'.';}).catch(()=>{})}
 }
 </script>
 </body>
