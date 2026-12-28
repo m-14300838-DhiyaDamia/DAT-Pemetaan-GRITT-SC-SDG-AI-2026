@@ -101,12 +101,15 @@ function mapping_() {
   return MAP_;
 }
 const senarai_ = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' dan ' + a[a.length - 1];
+const listEn_ = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+const kecil_ = w => /^[A-Z0-9]{2,}$/.test(w) ? w : w.toLowerCase();  // kekalkan akronim seperti PBL
 // Ayat GRITT: daripada pemetaan kursus (GRITT sudah dinyatakan dalam silibus), sama untuk semua penyelaras.
 function ayatGritt_(code) {
   return (mapping_()[code] || []).filter(c => c.gr).map(c => {
     const m = c.gr.match(/^([A-Z]{1,2}\d+)\s*[-\u2013]?\s*(.*)$/);
     const kod = m ? m[1] : c.gr, nilai = m && m[2] ? m[2] : '';
-    return 'Kursus ini melaksanakan nilai teras ' + (nilai ? nilai + ' (' + kod + ')' : kod) + ' dalam GRITT melalui ' + c.n + (c.asm ? ', dalam aktiviti ' + c.asm : '') + '.';
+    const akt = c.asm ? c.asm.split(/\s*,\s*/).filter(Boolean).map(z => z.split(/\s+/).map(kecil_).join(' ')) : [];
+    return 'This course implements the GRITT core value ' + (nilai ? nilai + ' (' + kod + ')' : kod) + ' through ' + c.n + (akt.length ? ', in the ' + listEn_(akt) : '') + '.';
   }).join('\n');
 }
 // Ayat AI: hanya jika AI = Ya dan huraian diisi. Nama alat AI diambil daripada huraian bahagian aktiviti individu,
@@ -136,11 +139,12 @@ function bahagianAktiviti_(x) {
 }
 function ayatAi_(x) {
   if (x.guna !== 'Ya' || !x.hur) return '';
-  const t = [['ind', 'aktiviti individu'], ['grp', 'aktiviti berkumpulan'], ['asm', 'penilaian']].filter(y => x[y[0]] === 'Ya').map(y => y[1]);
-  const lm = x.lm === 'Ya' ? 'didedahkan dengan pelbagai penggunaan alat AI dalam bidang ini melalui bahan pembelajaran.' : '';
-  if (!t.length) return lm ? 'Pelajar ' + lm : '';
+  const t = [['ind', 'individual activities'], ['grp', 'group activities'], ['asm', 'assessment']].filter(y => x[y[0]] === 'Ya').map(y => y[1]);
+  const lm = x.lm === 'Ya' ? 'exposed to various uses of AI tools in this field through the learning materials.' : '';
+  const dek = ' Students must declare their use of AI in submitted work.';
+  if (!t.length) return lm ? 'Students are ' + lm + dek : '';
   const a = alatAi_(bahagianAktiviti_(x));
-  return 'Kursus ini akan meminta pelajar menggunakan ' + (a.length ? 'alat AI seperti ' + senarai_(a) : 'alat AI') + ' dalam ' + senarai_(t) + '.' + (lm ? ' Pelajar turut ' + lm : '') + ' Pelajar perlu mengisytiharkan penggunaan AI dalam kerja yang dihantar.';
+  return 'This course will require students to use ' + (a.length ? 'AI tools such as ' + listEn_(a) : 'AI tools') + ' in ' + listEn_(t) + '.' + (lm ? ' Students are also ' + lm : '') + dek;
 }
 
 // Isi lajur P (ayat GRITT) untuk semua kursus dan Q (ayat AI) untuk kursus yang sudah isytihar. Jalankan dari editor bila perlu.
@@ -201,7 +205,7 @@ function aiPage_(raw, intro) {
     '<h2 class="h2">Status tugas penyelaras</h2><p class="mute">Nyatakan sama ada anda sudah melaksanakan setiap tugas bagi kursus ini (arahan Timbalan Dekan Akademik). Pilih Belum jika belum siap, dan kemas kini semula selepas siap.</p><div class="row">' +
     [['s_sas', 'SAS', 'GRITT dan SC ditanda Yes pada penilaian yang dipetakan', a.sas], ['s_author', 'AUTHOR', 'Bukti SDG dan AI dimuat naik', a.author], ['s_lp', 'Lesson Plan item 13', 'GRITT, SDG dan AI dinyatakan', a.lp]]
       .map(t => '<div class="tq"><b>' + t[1] + '</b><span class="mute">' + t[2] + '</span>' + seg(t[0], t[3], t[1], ['Sudah', 'Belum']) + '</div>').join('') + '</div>' +
-    '<h2 class="h2">Ayat item 13 (standard)</h2><p class="mute">Format Advisory Note CAD. Salin dan tampal ke item 13 silibus dan Lesson Plan. Ayat SC dan SDG sedia ada dalam silibus tidak berubah.</p>' +
+    '<h2 class="h2">Ayat item 13 (standard)</h2><p class="mute">Dalam Bahasa Inggeris, format Advisory Note CAD. Salin dan tampal ke item 13 silibus dan Lesson Plan. Ayat SC dan SDG sedia ada dalam silibus tidak berubah.</p>' +
     '<label class="f" for="ayg">Ayat GRITT (daripada pemetaan kursus)</label><textarea id="ayg" class="ayat" readonly rows="3">' + esc(ayatGritt_(code) || 'Tiada GRITT dipetakan untuk kursus ini.') + '</textarea><p><button class="btn2 salin" type="button" data-t="ayg">Salin ayat GRITT</button> <span class="mute sm"></span></p>' +
     '<label class="f" for="aya">Ayat AI (daripada pengisytiharan anda)</label><textarea id="aya" class="ayat" readonly rows="3">' + esc(ayatAi_(a) || 'Tiada ayat AI: kursus belum diisytihar atau tidak menggunakan AI.') + '</textarea><p class="mute" style="margin:4px 0">Ayat ini dikemas kini selepas anda menghantar borang.</p><p><button class="btn2 salin" type="button" data-t="aya">Salin ayat AI</button> <span class="mute sm"></span></p>' +
     '<p><button class="btn" type="submit">Hantar pengisytiharan</button></p><p id="m" class="msg" role="status" aria-live="polite"></p></form>' + back +
