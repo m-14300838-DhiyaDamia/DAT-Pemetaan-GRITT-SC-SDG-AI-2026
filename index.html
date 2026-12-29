@@ -342,12 +342,13 @@ let C=[];let cur;
 for(const l of RAW.split('\n')){const p=l.split('|');if(p[0].startsWith('DAT')){cur={code:p[0],name:p[1],sem:p[2],clos:[]};C.push(cur)}else cur.clos.push({n:p[0],plo:p[1],sc:p[2],gr:p[3],asm:p[4],txt:p[5],sdg:p[6]||''})}
 const semName=s=>s==='0'?'Semester Khas':String(s)==='5'?'Semester Latihan Industri':'Semester '+s;
 const q=document.getElementById('q'),sel=document.getElementById('sel'),sems=document.getElementById('sems'),view=document.getElementById('view');
-let semF='all';
-const semList=['all',...new Set(C.map(c=>c.sem))].sort((a,b)=>a==='all'?-1:b==='all'?1:a-b);
-sems.innerHTML=semList.map(s=>`<button type="button" data-s="${s}" aria-pressed="${s==='all'}">${s==='all'?'Semua':semName(s)}</button>`).join('');
+let semF='';
+const semList=[...new Set(C.map(c=>c.sem))].sort((a,b)=>a-b);
+sems.innerHTML=semList.map(s=>`<button type="button" data-s="${s}" aria-pressed="false">${semName(s)}</button>`).join('');
+function pressSem(){for(const x of sems.children)x.setAttribute('aria-pressed',x.dataset.s===semF)}
 function list(){const t=q.value.trim().toLowerCase().replace(/\s+/g,' ');const tt=t.replace(/\s/g,'');
-return C.filter(c=>(semF==='all'||c.sem===semF)&&(!t||c.code.toLowerCase().includes(tt)||c.name.toLowerCase().includes(t)))}
-function fill(keep){const L=list();sel.innerHTML=L.length?L.map(c=>`<option value="${c.code}">${c.code} ${esc(c.name)}</option>`).join(''):'<option value="">Tiada kursus sepadan</option>';
+return C.filter(c=>(t||!semF||c.sem===semF)&&(!t||c.code.toLowerCase().includes(tt)||c.name.toLowerCase().includes(t)))}
+function fill(keep){if(keep&&!q.value.trim()){const k=C.find(x=>x.code===keep);if(k)semF=k.sem}const L=list();pressSem();sel.innerHTML=L.length?L.map(c=>`<option value="${c.code}">${c.code} ${esc(c.name)}</option>`).join(''):'<option value="">Tiada kursus sepadan</option>';
 if(keep&&L.some(c=>c.code===keep))sel.value=keep;return L}
 
 function aiTag(code){return''}
@@ -369,7 +370,7 @@ ${c.clos.some(x=>x.sdg)?`<p class="txt" style="margin:8px 0 0"><b>SDG untuk AUTH
 document.getElementById('aiview').innerHTML=aiForm(c);
 
 try{localStorage.setItem('datpeta',c.code)}catch(e){}if(typeof mineChips==='function')mineChips()}
-sems.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;semF=b.dataset.s;for(const x of sems.children)x.setAttribute('aria-pressed',x===b);const L=fill(sel.value);if(L.length)show(sel.value);else show('')});
+sems.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;q.value='';const f=C.find(c=>c.sem===b.dataset.s);if(!f)return;semF=f.sem;fill(f.code);sel.value=f.code;show(f.code)});
 q.addEventListener('input',()=>{const L=fill(sel.value);show(L.length?(L.length===1?L[0].code:sel.value):'')});
 sel.addEventListener('change',()=>show(sel.value));
 let MINE=null,KPU=false,DONE=false,BELUM=false,HANTAR=false;
@@ -388,13 +389,13 @@ const own=myCodes().find(x=>C.some(c=>c.code===x));const code=C.some(c=>c.code==
 addEventListener('hashchange',()=>{const h=location.hash.slice(1).toUpperCase();if(C.some(c=>c.code===h)){if(h!==sel.value){q.value='';fill(h);sel.value=h;show(h)}tab('pemetaan',false)}else tab(h.toLowerCase(),false)});
 function mineChips(){const el=document.getElementById('mine');const L=myCodes().filter(x=>C.some(c=>c.code===x));if(!L.length){el.hidden=true;return}
 el.hidden=false;el.innerHTML='<span>Kursus saya:</span>'+L.map(x=>{const c=C.find(y=>y.code===x);return `<button type="button" data-c="${x}" aria-pressed="${sel.value===x}">${x} ${esc(c.name)}</button>`}).join('')}
-document.getElementById('mine').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;q.value='';semF='all';for(const x of sems.children)x.setAttribute('aria-pressed',x.dataset.s==='all');fill(b.dataset.c);sel.value=b.dataset.c;show(b.dataset.c)});
+document.getElementById('mine').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;q.value='';fill(b.dataset.c);sel.value=b.dataset.c;show(b.dataset.c)});
 boot();
 {const d=document.getElementById('intro');const go=document.getElementById('introGo');go.href=AI_URL+'?isytihar=1&intro=1';
 if(!HANTAR&&AI_URL&&d.showModal){d.showModal();d.addEventListener('cancel',e=>e.preventDefault())}}
 if(SHEET_URL){fetch(SHEET_URL).then(r=>r.json()).then(d=>{const L=(d.courses||[]).filter(c=>c&&c.code&&Array.isArray(c.clos)&&c.clos.length);if(!L.length){show(sel.value);return}C=L.map(c=>({code:String(c.code),name:String(c.name||''),sem:String(c.sem||''),clos:c.clos.map(x=>({n:String(x.n||''),plo:String(x.plo||''),sc:String(x.sc||''),gr:String(x.gr||''),asm:String(x.asm||''),txt:String(x.txt||''),sdg:String(x.sdg||'')}))}));
-const ss=['all',...new Set(C.map(c=>c.sem))].sort((a,b)=>a==='all'?-1:b==='all'?1:a-b);sems.innerHTML=ss.map(s=>`<button type="button" data-s="${esc(s)}" aria-pressed="${s===semF}">${s==='all'?'Semua':esc(semName(s))}</button>`).join('');
-const k=sel.value;fill(k);show(C.some(c=>c.code===k)?k:C[0].code);
+const ss=[...new Set(C.map(c=>c.sem))].sort((a,b)=>a-b);sems.innerHTML=ss.map(s=>`<button type="button" data-s="${esc(s)}" aria-pressed="false">${esc(semName(s))}</button>`).join('');
+const k0=sel.value,k=C.some(c=>c.code===k0)?k0:C[0].code;fill(k);sel.value=k;show(k);
 const t=d.updated?new Date(d.updated):new Date();document.getElementById('src').textContent='Sumber: terus dari sheet pemetaan CLO DAT, dibaca '+t.toLocaleString('ms-MY')+'.';}).catch(()=>{})}
 }
 </script>
