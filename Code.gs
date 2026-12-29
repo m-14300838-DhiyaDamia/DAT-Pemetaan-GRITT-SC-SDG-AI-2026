@@ -168,7 +168,7 @@ function hdr_(sh) {
 const SEM2_ = ['DAT10203', 'DAT11203', 'DAT11503', 'DAT10803', 'DAT21603', 'DAT22003', 'DAT21703', 'DAT22503', 'DAT22103', 'DAT22203', 'DAT22303', 'DAT22104'];
 const semKursus_ = code => code === 'DAT10003' ? 'Sem Khas' : code === 'DAT30108' ? 'Semester Latihan Industri' : SEM2_.includes(code) ? 'Sem 2' : 'Sem 1';
 function shell_(title, body, sem) {
-  return HtmlService.createHtmlOutput('<!DOCTYPE html><html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(title) + '</title><style>' + CSS_ + '</style></head><body><header><div class="w"><b>Pengisytiharan AI · Kursus DAT</b><span>' + esc(sem || 'Sem 1 2026/2027') + '</span></div></header><main class="w">' + body + '</main></body></html>')
+  return HtmlService.createHtmlOutput('<!DOCTYPE html><html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(title) + '</title><style>' + CSS_ + '</style></head><body><header><div class="w"><b>Pengisytiharan · Kursus DAT</b><span>' + esc(sem || 'Sem 1 2026/2027') + '</span></div></header><main class="w">' + body + '</main></body></html>')
     .setTitle(title).addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
@@ -176,7 +176,7 @@ function aiPage_(raw, intro) {
   const want = cl(raw).replace(/\s/g, '').toUpperCase();
   const em = uthmEmail_();
   let back = '<p><a href="' + PAGE + '#isytihar" target="_top">Kembali ke halaman pemetaan</a></p>';
-  if (!em) return shell_('Pengisytiharan AI', '<h1>Log masuk akaun UTHM</h1><p>Borang ini hanya untuk akaun Google UTHM. Log masuk dengan e-mel @uthm.edu.my dan buka pautan ini semula.</p>' + back);
+  if (!em) return shell_('Pengisytiharan', '<h1>Log masuk akaun UTHM</h1><p>Borang ini hanya untuk akaun Google UTHM. Log masuk dengan e-mel @uthm.edu.my dan buka pautan ini semula.</p>' + back);
   const sh = SpreadsheetApp.openById(AI_ID).getSheetByName(AI_TAB);
   const all = rows_(sh);
   const mine = all.filter(x => canEdit_(x, em));
@@ -184,13 +184,13 @@ function aiPage_(raw, intro) {
   const own = ownRows.map(x => x.code);
   back = '<p><a id="back" class="btn" style="display:inline-block;text-decoration:none" href="' + backUrl_(ownRows, em) + '" target="_top">' + (own.length ? 'Lihat pemetaan kursus saya' : 'Ke halaman pemetaan') + '</a></p>';
   // Dari pop-up halaman pemetaan: jika semua kursus sendiri sudah diisytihar, tidak perlu isi semula.
-  if (intro && ownRows.length && ownRows.every(done_)) return shell_('Pengisytiharan AI', '<h1>Anda sudah membuat pengisytiharan</h1><p>Rekod pengisytiharan bagi ' + ownRows.map(x => '<b>' + x.code + '</b> ' + esc(x.name)).join(', ') + ' sudah ada. Anda tidak perlu mengisytihar semula.</p>' + (ownRows.some(belum_) ? '<p class="mute">Masih ada tugas berstatus Belum. Buka semula borang dari tab Isytihar AI selepas tugas itu siap.</p>' : '') + back);
-  if (!mine.length) return shell_('Pengisytiharan AI', '<h1>Tiada kursus untuk e-mel ini</h1><p>Anda log masuk sebagai ' + esc(em) + ', tetapi e-mel ini tidak tersenarai sebagai penyelaras mana-mana kursus DAT untuk Sem 1 2026/2027. Jika anda penyelaras kursus, hubungi Ketua Program DAT.</p>' + back);
+  if (intro && ownRows.length && ownRows.every(done_)) return shell_('Pengisytiharan', '<h1>Anda sudah membuat pengisytiharan</h1><p>Rekod pengisytiharan bagi ' + ownRows.map(x => '<b>' + x.code + '</b> ' + esc(x.name)).join(', ') + ' sudah ada. Anda tidak perlu mengisytihar semula.</p>' + (ownRows.some(belum_) ? '<p class="mute">Masih ada tugas berstatus Belum. Buka semula borang dari tab Pengisytiharan selepas tugas itu siap.</p>' : '') + back);
+  if (!mine.length) return shell_('Pengisytiharan', '<h1>Tiada kursus untuk e-mel ini</h1><p>Anda log masuk sebagai ' + esc(em) + ', tetapi e-mel ini tidak tersenarai sebagai penyelaras mana-mana kursus DAT untuk Sem 1 2026/2027. Jika anda penyelaras kursus, hubungi Ketua Program DAT.</p>' + back);
   let a = want ? mine.find(x => x.code === want) : (mine.length === 1 ? mine[0] : null);
-  if (want && !a) return shell_('Pengisytiharan AI', '<h1>' + esc(want) + '</h1><p>Anda tidak tersenarai sebagai penyelaras kursus ini. Hubungi Ketua Program DAT jika ini tidak betul.</p>' + back);
+  if (want && !a) return shell_('Pengisytiharan', '<h1>' + esc(want) + '</h1><p>Anda tidak tersenarai sebagai penyelaras kursus ini. Hubungi Ketua Program DAT jika ini tidak betul.</p>' + back);
   if (!a) {
     const list = mine.map(x => '<li><a href="' + ScriptApp.getService().getUrl() + '?isytihar=1&code=' + x.code + '" target="_top"><b>' + x.code + '</b> ' + esc(x.name) + '</a> <span class="mute">' + '(AI: ' + esc(x.guna || 'belum') + ' · SAS: ' + esc(x.sas || 'belum') + ' · AUTHOR: ' + esc(x.author || 'belum') + ' · Lesson Plan: ' + esc(x.lp || 'belum') + ')' + '</span></li>').join('');
-    return shell_('Pengisytiharan AI', '<h1>Kursus anda</h1><p class="mute">Anda log masuk sebagai ' + esc(em) + '. Pilih kursus untuk isytihar penggunaan AI dan status tugas.</p><ul class="list">' + list + '</ul>' + back);
+    return shell_('Pengisytiharan', '<h1>Kursus anda</h1><p class="mute">Anda log masuk sebagai ' + esc(em) + '. Pilih kursus untuk isytihar penggunaan AI dan status tugas.</p><ul class="list">' + list + '</ul>' + back);
   }
   const code = a.code;
   const yn = ['Ya', 'Tidak'];
@@ -213,7 +213,7 @@ function aiPage_(raw, intro) {
       .map(t => '<div class="tq"><b>' + t[1] + '</b><span class="mute">' + t[2] + '</span>' + seg(t[0], t[3], t[1], ['Sudah', 'Belum']) + '</div>').join('') + '</div>' +
     '<p><button class="btn" type="submit">Hantar pengisytiharan</button></p><p id="m" class="msg" role="status" aria-live="polite"></p></form>' + back +
     (mine.length > 1 ? '<p><a href="' + ScriptApp.getService().getUrl() + '?isytihar=1" target="_top">Lihat semua kursus anda</a></p>' : '') + '<script>' + genJs_() + JS_.replace(/__CODE__/g, code) + '</script>';
-  return shell_('Isytihar AI ' + code, body, semKursus_(code));
+  return shell_('Pengisytiharan ' + code, body, semKursus_(code));
 }
 
 // Teks yang bermula dengan = + - @ disimpan sebagai teks biasa, bukan formula.

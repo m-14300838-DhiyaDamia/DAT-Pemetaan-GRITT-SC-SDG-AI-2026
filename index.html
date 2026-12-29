@@ -123,7 +123,7 @@ dialog#intro h2{font-size:24px;color:var(--navy2);margin-bottom:10px}
 <p>Rujukan penyelaras kursus Diploma Teknologi Maklumat (DAT). Pilih kursus anda untuk melihat CLO yang dipetakan kepada SC dan GRITT, penilaian yang perlu ditanda "Yes" dalam SAS, dan isytiharkan penggunaan AI kursus anda. Panduan SAS, Lesson Plan dan AUTHOR ada di bawah.</p>
 <div style="height:24px"></div>
 </div></header>
-<nav class="menu" aria-label="Menu halaman"><div class="wrap"><a href="#pemetaan">Pemetaan kursus</a><a href="#isytihar" class="ai">Isytihar AI</a><a href="#sas">SAS</a><a href="#lesson-plan">Lesson Plan item 13</a><a href="#author">AUTHOR</a><a href="#video">Video</a><a href="#semak">Senarai semak</a></div></nav>
+<nav class="menu" aria-label="Menu halaman"><div class="wrap"><a href="#pemetaan">Pemetaan kursus</a><a href="#isytihar" class="ai">Pengisytiharan</a><a href="#sas">SAS</a><a href="#lesson-plan">Lesson Plan item 13</a><a href="#author">AUTHOR</a><a href="#video">Video</a><a href="#semak">Senarai semak</a></div></nav>
 <div class="finder-wrap" id="finder"><div class="wrap">
 <div class="finder">
 <input id="q" type="search" placeholder="Cari kod atau nama kursus, cth. DAT20103 atau Database" aria-label="Cari kursus" autocomplete="off">
@@ -225,10 +225,10 @@ dialog#intro h2{font-size:24px;color:var(--navy2);margin-bottom:10px}
 <footer><div class="wrap"><span id="src">Sumber: fail pemetaan CLO kursus teras DAT (tab CLO MQF2024-2026 GRITT NEW CAD), salinan 28 Disember 2026.</span> Sebarang pertanyaan, hubungi Ketua Program DAT.</div></footer>
 
 <dialog id="intro" aria-labelledby="introT">
-<h2 id="introT">Isytihar komponen AI kursus anda</h2>
+<h2 id="introT">Pengisytiharan kursus anda</h2>
 <p>Penyelaras kursus perlu mengisytiharkan komponen AI dan status tugas (SAS, AUTHOR, Lesson Plan) bagi kursus masing-masing untuk Semester 1 2026/2027. Pengisytiharan dibuat sekali sahaja, dan boleh dikemas kini kemudian.</p>
 <p class="txt">Log masuk dengan akaun Google UTHM (e-mel @uthm.edu.my). Kursus anda akan dikenal pasti daripada e-mel, dan halaman ini akan terus memaparkan maklumat kursus anda.</p>
-<div class="dlgb"><a class="btn" id="introGo" style="display:inline-flex;align-items:center;text-decoration:none" href="#">Log masuk dan isytihar AI</a></div>
+<div class="dlgb"><a class="btn" id="introGo" style="display:inline-flex;align-items:center;text-decoration:none" href="#">Log masuk dan buat pengisytiharan</a></div>
 </dialog>
 <script>
 // URL Web App Apps Script (Deploy > Web app). Biarkan kosong untuk guna data simpanan di bawah.
@@ -349,9 +349,9 @@ function fill(keep){const L=list();sel.innerHTML=L.length?L.map(c=>`<option valu
 if(keep&&L.some(c=>c.code===keep))sel.value=keep;return L}
 
 function aiTag(code){return''}
-function aiForm(c){if(!AI_URL)return'';return `<h2>Isytihar penggunaan AI</h2><p>Pilih kursus anda di atas, kemudian buka borang. Isytihar sama ada kursus menggunakan AI dalam PdP, tab AUTHOR yang ada bukti aktiviti AI, huraian ringkas aktiviti itu, dan status tugas SAS, AUTHOR dan Lesson Plan (Sudah atau Belum).</p><p class="txt" style="background:var(--panel);border-left:4px solid var(--navy2);padding:10px 12px;border-radius:8px"><b>Tarikh akhir pengisytiharan: Jumaat, 8 Januari 2027 (minggu ulang kaji)</b></p>${BELUM?'<p class="txt" style="background:#fff7dc;border-left:4px solid var(--gold);padding:10px 12px;border-radius:8px">Masih ada tugas berstatus <b>Belum</b>. Buka semula borang dan tukar kepada Sudah selepas tugas itu siap.</p>':''}<div class="aibox"><div class="code">${esc(c.code)} · ${semName(c.sem)}</div><h3>${esc(c.name)}</h3>
+function aiForm(c){if(!AI_URL)return'';return `<h2>Pengisytiharan</h2><p>Pilih kursus anda di atas, kemudian buka borang. Isytihar sama ada kursus menggunakan AI dalam PdP, tab AUTHOR yang ada bukti aktiviti AI, huraian ringkas aktiviti itu, dan status tugas SAS, AUTHOR dan Lesson Plan (Sudah atau Belum).</p><p class="txt" style="background:var(--panel);border-left:4px solid var(--navy2);padding:10px 12px;border-radius:8px"><b>Tarikh akhir pengisytiharan: Jumaat, 8 Januari 2027 (minggu ulang kaji)</b></p>${BELUM?'<p class="txt" style="background:#fff7dc;border-left:4px solid var(--gold);padding:10px 12px;border-radius:8px">Masih ada tugas berstatus <b>Belum</b>. Buka semula borang dan tukar kepada Sudah selepas tugas itu siap.</p>':''}<div class="aibox"><div class="code">${esc(c.code)} · ${semName(c.sem)}</div><h3>${esc(c.name)}</h3>
 <p class="txt">Borang perlu log masuk akaun Google UTHM (e-mel @uthm.edu.my) dan hanya memaparkan kursus yang anda selaraskan. Jawapan dan e-mel anda disimpan terus dalam rekod Ketua Program. Anda boleh buka semula borang untuk mengubah jawapan, contohnya dari Belum kepada Sudah.</p>
-<p style="margin:14px 0 0"><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="${AI_URL}?isytihar=1${myCodes().includes(c.code)||KPU?'&code='+encodeURIComponent(c.code):''}">Buka borang isytihar AI ${myCodes().includes(c.code)||KPU?esc(c.code):'kursus saya'}</a></p></div>`}
+<p style="margin:14px 0 0"><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="${AI_URL}?isytihar=1${myCodes().includes(c.code)||KPU?'&code='+encodeURIComponent(c.code):''}">Buka borang pengisytiharan ${myCodes().includes(c.code)||KPU?esc(c.code):'kursus saya'}</a></p></div>`}
 function show(code){const c=C.find(x=>x.code===code);
 if(!c){view.innerHTML='<p class="empty">Tiada kursus sepadan. Cuba taip kod seperti DAT21303 atau sebahagian nama kursus.</p>';return}
 const marks=c.clos.filter(x=>x.sc||x.gr);
