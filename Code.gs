@@ -197,7 +197,7 @@ function aiPage_(raw, intro) {
   const seg = (name, val, label, opts) => '<div class="seg" role="radiogroup" aria-label="' + esc(label) + '">' + (opts || yn).map((y, i) => '<input type="radio" id="' + name + i + '" name="' + name + '" value="' + y + '"' + (val === y ? ' checked' : '') + '><label for="' + name + i + '">' + y + '</label>').join('') + '</div>';
   const tabs = [['lm', 'Learning Materials', 'Nota, slaid atau bahan PdP'], ['ind', 'Individual Activities', 'Lab sheet, tugasan individu'], ['grp', 'Group Activities', 'Projek atau aktiviti berkumpulan'], ['asm', 'Assessment', 'Penilaian, rubrik']];
   const st = a.tarikh ? 'Kali terakhir dikemas kini: ' + esc(a.tarikh) + (a.oleh ? ' oleh ' + esc(a.oleh) : '') + '. Anda boleh ubah dan hantar semula.' : (a.guna ? 'Sudah diisi. Anda boleh ubah dan hantar semula.' : 'Belum diisytihar.');
-  const body = '<p class="code">' + esc(code) + '</p><h1>' + esc(a.name) + '</h1>' +
+  const body = '<p style="margin:0 0 8px"><a href="' + backUrl_(ownRows, em) + '" target="_top">&larr; Lihat pemetaan kursus</a></p><p class="code">' + esc(code) + '</p><h1>' + esc(a.name) + '</h1>' +
     '<p>Isytihar penggunaan AI dalam PdP kursus ini (Advisory Note CAD), dan status tugas SAS, AUTHOR dan Lesson Plan. Pilih Ya pada tab AUTHOR yang ada bukti aktiviti AI, dan huraikan aktiviti itu secara ringkas.</p>' +
     '<p class="mute">' + st + '<br>Anda log masuk sebagai ' + esc(em) + '. E-mel ini direkod bersama pengisytiharan.</p>' +
     '<form id="f" novalidate><div class="row"><div><label class="f" for="pen">Nama penyelaras</label><input type="text" id="pen" maxlength="120" value="' + esc(a.pen) + '" placeholder="Nama penuh penyelaras kursus"></div>' +
