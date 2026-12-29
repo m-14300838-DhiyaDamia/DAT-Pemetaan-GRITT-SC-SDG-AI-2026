@@ -340,7 +340,7 @@ const SC={SC1:'Systems Thinking',SC2:'Anticipatory',SC3:'Critical Thinking',SC4:
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let C=[];let cur;
 for(const l of RAW.split('\n')){const p=l.split('|');if(p[0].startsWith('DAT')){cur={code:p[0],name:p[1],sem:p[2],clos:[]};C.push(cur)}else cur.clos.push({n:p[0],plo:p[1],sc:p[2],gr:p[3],asm:p[4],txt:p[5],sdg:p[6]||''})}
-const semName=s=>s==='0'?'Semester Khas':'Semester '+s;
+const semName=s=>s==='0'?'Semester Khas':String(s)==='5'?'Semester Latihan Industri':'Semester '+s;
 const q=document.getElementById('q'),sel=document.getElementById('sel'),sems=document.getElementById('sems'),view=document.getElementById('view');
 let semF='all';
 const semList=['all',...new Set(C.map(c=>c.sem))].sort((a,b)=>a==='all'?-1:b==='all'?1:a-b);
