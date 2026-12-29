@@ -393,7 +393,7 @@ document.getElementById('mine').addEventListener('click',e=>{const b=e.target.cl
 boot();
 {const d=document.getElementById('intro');const go=document.getElementById('introGo');go.href=AI_URL+'?isytihar=1&intro=1';
 if(!HANTAR&&AI_URL&&d.showModal){d.showModal();d.addEventListener('cancel',e=>e.preventDefault())}}
-if(SHEET_URL){fetch(SHEET_URL).then(r=>r.json()).then(d=>{const L=(d.courses||[]).filter(c=>c&&c.code&&Array.isArray(c.clos)&&c.clos.length);if(!L.length){show(sel.value);return}C=L.map(c=>({code:String(c.code),name:String(c.name||''),sem:String(c.sem||''),clos:c.clos.map(x=>({n:String(x.n||''),plo:String(x.plo||''),sc:String(x.sc||''),gr:String(x.gr||''),asm:String(x.asm||''),txt:String(x.txt||''),sdg:String(x.sdg||'')}))}));
+if(SHEET_URL){fetch(SHEET_URL+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{const L=(d.courses||[]).filter(c=>c&&c.code&&Array.isArray(c.clos)&&c.clos.length);if(!L.length){show(sel.value);return}C=L.map(c=>({code:String(c.code),name:String(c.name||''),sem:String(c.sem||''),clos:c.clos.map(x=>({n:String(x.n||''),plo:String(x.plo||''),sc:String(x.sc||''),gr:String(x.gr||''),asm:String(x.asm||''),txt:String(x.txt||''),sdg:String(x.sdg||'')}))}));
 const ss=[...new Set(C.map(c=>c.sem))].sort((a,b)=>a-b);sems.innerHTML=ss.map(s=>`<button type="button" data-s="${esc(s)}" aria-pressed="false">${esc(semName(s))}</button>`).join('');
 const k0=sel.value,k=C.some(c=>c.code===k0)?k0:C[0].code;fill(k);sel.value=k;show(k);
 const t=d.updated?new Date(d.updated):new Date();document.getElementById('src').textContent='Sumber: terus dari sheet pemetaan CLO DAT, dibaca '+t.toLocaleString('ms-MY')+'.';}).catch(()=>{})}
