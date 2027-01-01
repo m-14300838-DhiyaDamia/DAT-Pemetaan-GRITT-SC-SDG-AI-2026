@@ -228,14 +228,14 @@ function aiPage_(raw, intro) {
   if (want && !a) return shell_('Pengisytiharan', '<h1>' + esc(want) + '</h1><p>Anda tidak tersenarai sebagai penyelaras kursus ini. Hubungi Ketua Program DAT jika ini tidak betul.</p>' + back);
   if (!a) {
     const list = mine.map(x => '<li><a href="' + ScriptApp.getService().getUrl() + '?isytihar=1&code=' + x.code + '" target="_top"><b>' + x.code + '</b> ' + esc(x.name) + '</a> <span class="mute">' + '(AI: ' + esc(x.guna || 'belum') + ' · SAS: ' + esc(x.sas || 'belum') + ' · AUTHOR: ' + esc(x.author || 'belum') + ' · Lesson Plan: ' + esc(x.lp || 'belum') + ')' + '</span></li>').join('');
-    return shell_('Pengisytiharan', '<h1>Kursus anda</h1>' + (KP.includes(em) ? kpBtn_() : '') + '<p class="mute">Anda log masuk sebagai ' + esc(em) + '. Pilih kursus untuk isytihar penggunaan AI dan status tugas.</p><ul class="list">' + list + '</ul>' + back);
+    return shell_('Pengisytiharan', navWeb_(ownRows, em) + '<h1>Kursus anda</h1>' + (KP.includes(em) ? kpBtn_() : '') + '<p class="mute">Anda log masuk sebagai ' + esc(em) + '. Pilih kursus untuk isytihar penggunaan AI dan status tugas.</p><ul class="list">' + list + '</ul>' + back);
   }
   const code = a.code, pl = perlu_(code, a.guna), ss = status_(a);
   const yn = ['Ya', 'Tidak'];
   const seg = (name, val, label, opts) => '<div class="seg" role="radiogroup" aria-label="' + esc(label) + '">' + (opts || yn).map((y, i) => '<input type="radio" id="' + name + i + '" name="' + name + '" value="' + y + '"' + (val === y ? ' checked' : '') + '><label for="' + name + i + '">' + y + '</label>').join('') + '</div>';
   const tabs = [['lm', 'Learning Materials', 'Nota, slaid atau bahan PdP'], ['ind', 'Individual Activities', 'Lab sheet, tugasan individu'], ['grp', 'Group Activities', 'Projek atau aktiviti berkumpulan'], ['asm', 'Assessment', 'Penilaian, rubrik']];
   const st = a.tarikh ? 'Kali terakhir dikemas kini: ' + esc(a.tarikh) + (a.oleh ? ' oleh ' + esc(a.oleh) : '') + '. Anda boleh ubah dan hantar semula.' : (a.guna ? 'Sudah diisi. Anda boleh ubah dan hantar semula.' : 'Belum diisytihar.');
-  const body = '<p id="backTop"' + (hantar_(ownRows) ? '' : ' hidden') + ' style="margin:0 0 8px"><a href="' + backUrl_(ownRows, em) + '" target="_top">&larr; Lihat pemetaan kursus</a></p><p class="code">' + esc(code) + '</p><h1>' + esc(a.name) + '</h1>' +
+  const body = navWeb_(ownRows, em) + '<p class="code">' + esc(code) + '</p><h1>' + esc(a.name) + '</h1>' +
     '<p>Isytihar penggunaan AI dalam PdP kursus ini (Advisory Note CAD) dan status tugas SAS, AUTHOR dan Lesson Plan, serta muat naik Lesson Plan yang telah dikemas kini (wajib). Pilih Ya pada tab AUTHOR yang ada bukti aktiviti AI, dan huraikan aktiviti itu secara ringkas.</p>' +
     '<p class="mute">' + st + '<br>Anda log masuk sebagai ' + esc(em) + '. E-mel ini direkod bersama pengisytiharan.</p>' +
     '<form id="f" novalidate><div class="row"><div><label class="f" for="pen">Nama penyelaras</label><input type="text" id="pen" maxlength="120" value="' + esc(a.pen) + '" placeholder="Nama penuh penyelaras kursus"></div>' +
@@ -256,6 +256,13 @@ function aiPage_(raw, intro) {
     '<p><button class="btn btnH" type="submit">Hantar pengisytiharan</button></p>' + (hantar_(ownRows) ? '' : '<p class="mute">Tekan Hantar pengisytiharan untuk menyimpan. Selepas itu anda boleh melihat pemetaan kursus.</p>') + '<p id="m" class="msg" role="status" aria-live="polite"></p></form>' + back +
     (mine.length > 1 ? '<p><a href="' + ScriptApp.getService().getUrl() + '?isytihar=1" target="_top">Lihat semua kursus anda</a></p>' : '') + (KP.includes(em) ? kpBtn_() : '') + '<script>' + genJs_() + JS_.replace(/__CODE__/g, code) + '</script>';
   return shell_('Pengisytiharan ' + code, body, semKursus_(code));
+}
+
+// Barisan butang seperti menu di halaman web. Disembunyikan sehingga penyelaras menghantar pengisytiharan pertama.
+const TAB_WEB_ = [['pemetaan', 'Pemetaan kursus'], ['', 'Pengisytiharan'], ['sas', 'SAS'], ['lesson-plan', 'Lesson Plan item 13'], ['author', 'AUTHOR'], ['video', 'Video'], ['semak', 'Ringkasan tugas']];
+function navWeb_(ownRows, em) {
+  const u = backUrl_(ownRows, em), asas = u.split('#')[0];
+  return '<nav id="backTop" class="mn" aria-label="Menu halaman"' + (hantar_(ownRows) ? '' : ' hidden') + '>' + TAB_WEB_.map(t => t[0] ? '<a data-h="' + t[0] + '" href="' + (t[0] === 'pemetaan' ? u : asas + '#' + t[0]) + '" target="_top">' + t[1] + '</a>' : '<a class="on" aria-current="page" href="' + ScriptApp.getService().getUrl() + '?isytihar=1" target="_top">' + t[1] + '</a>').join('') + '</nav>';
 }
 
 // ---- Ringkasan KP: status setiap kursus, hanya untuk e-mel dalam KP. ----
@@ -289,7 +296,7 @@ function ringkasanPage_() {
     'table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:15px}thead th{background:var(--navy);color:#fff;position:sticky;top:0}tbody th{font-weight:400;min-width:200px}tbody th a{font-weight:700}tbody th span,td small,th small{display:block}small{color:var(--mute);font-size:13px;margin-top:3px}' +
     '.p{display:inline-block;padding:2px 10px;border-radius:99px;font-weight:600;font-size:14px;white-space:nowrap}.pSudah{background:#dff3e8;color:#0f5a39}.pBelum{background:#fde4e1;color:#96130c}.pTiada{background:#e9edf4;color:#45526a}.pKosong{background:#fff;color:#45526a;box-shadow:inset 0 0 0 1px #b9c4d6}' +
     '@media(max-width:800px){thead{display:none}table,tbody,tr,th,td{display:block;border:0}table{background:none}tr{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:12px;padding:10px 12px}tbody th,td{padding:6px 0}td{display:grid;grid-template-columns:110px auto 1fr;gap:8px;align-items:center}td::before{content:attr(data-l);font-weight:600}td small{margin:0}}</style>' +
-    '<h1>Ringkasan KP</h1><p>Status setiap kursus ialah pengakuan penyelaras. Lesson Plan yang dimuat naik boleh dibuka dalam lajur Pautan bukti.</p>' +
+    navWeb_(all.filter(x => x.emails.includes(em)), em) + '<h1>Ringkasan KP</h1><p>Status setiap kursus ialah pengakuan penyelaras. Lesson Plan yang dimuat naik boleh dibuka dalam lajur Pautan bukti.</p>' +
     '<div class="tap"><label>Semester<select id="fs"><option value="">Semua semester</option>' + sem.map(s => '<option>' + esc(s) + '</option>').join('') + '</select></label><label>Tunjukkan<select id="fk"><option value="">Semua kursus</option><option value="belum">Belum isytihar</option><option value="separuh">Sudah isytihar, tugas belum siap</option><option value="siap">Semua siap</option></select></label></div>' +
     '<div class="kad" id="kad" aria-live="polite"></div><table><thead><tr>' + ['Kursus', 'Isytihar', 'GRITT dalam SAS', 'SC dalam SAS', 'Bukti SDG', 'Bukti AI', 'Lesson Plan', 'Pautan bukti'].map(h => '<th scope="col">' + h + '</th>').join('') + '</tr></thead><tbody>' + tr + '</tbody></table><p id="tk" hidden>Tiada kursus dalam pilihan ini.</p>' +
     '<p><b>Tiada</b>: tidak dipetakan, atau kursus tidak menggunakan AI. <b>Belum isi</b>: penyelaras belum menghantar pengisytiharan.</p><p><a href="https://docs.google.com/spreadsheets/d/' + AI_ID + '/edit" target="_blank" rel="noopener">Buka rekod penuh dalam Google Sheet</a></p>' + fol + back +
@@ -461,8 +468,9 @@ const CSS_ = [
   ':root{--navy:#0f2d5c;--navy2:#1d4a8f;--gold:#f2b705;--ink:#14213a;--mute:#4d5a70;--line:#d3dbe8;--soft:#eef2f9;--red:#b3170f;--green:#1a7a50}',
   '*{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}',
   '.w{max-width:900px;margin:0 auto;padding:0 18px}header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:16px 0}',
-  'header .w{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}header span{color:#dbe5f5}main{padding:22px 18px 40px}',
+  'header .w{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}header span{color:#dbe5f5}main.w{padding-top:18px;padding-bottom:40px}',
   'h1{font-size:28px;line-height:1.15;margin:4px 0 10px;color:var(--navy2)}.code{font-weight:700;color:var(--red);margin:0}',
+  '.mn{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px}.mn a{background:var(--navy2);color:#fff;text-decoration:none;border-radius:999px;padding:10px 16px;min-height:44px;display:flex;align-items:center;font-size:14px}.mn a:hover{background:var(--navy)}.mn a.on{background:var(--gold);color:var(--navy)}',
   '.mute{color:var(--mute);font-size:14px}form{background:#fff;border:1px solid var(--line);border-top:5px solid var(--gold);border-radius:14px;padding:18px;margin-top:14px}',
   '.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin:12px 0}',
   '.f{display:block;font-weight:600;margin:0 0 6px}input[type=text],textarea{width:100%;font:inherit;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;min-height:46px}',
@@ -471,7 +479,7 @@ const CSS_ = [
   '.seg input:checked+label{background:var(--navy);color:#fff}.seg input:focus-visible+label,input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}',
   '.tq{background:var(--soft);border-radius:10px;padding:12px}.tq b{display:block}.tq .mute{display:block;margin-bottom:8px}',
   '.btn{font:700 16px system-ui,sans-serif;background:var(--navy);color:#fff;border:0;border-radius:10px;padding:12px 22px;min-height:48px;cursor:pointer}.btn:disabled{opacity:.6}',
-  '.btn2{font:700 15px system-ui,sans-serif;background:#fff;color:var(--navy);border:2px solid var(--navy);border-radius:10px;padding:10px 18px;min-height:44px;cursor:pointer}.ayat{background:var(--soft);min-height:90px}.ayat.sunting{background:#fff;min-height:130px}.bt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}.h2{font-size:20px;color:var(--navy2);margin:18px 0 4px}.list{padding-left:20px}.list li{margin:8px 0}.btnH{background:var(--gold);color:var(--navy);font-size:18px;padding:14px 30px;min-height:54px;box-shadow:0 4px 14px rgba(242,183,5,.45)}.btnH:hover{background:#ffc928}.msg{font-weight:600}.msg.ok{color:var(--green)}.msg.err{color:var(--red)}[hidden]{display:none!important}a{color:var(--navy2);font-weight:600}'
+  '.btn2{font:700 15px system-ui,sans-serif;background:#fff;color:var(--navy);border:2px solid var(--navy);border-radius:10px;padding:10px 18px;min-height:44px;cursor:pointer}.ayat{background:var(--soft);min-height:90px}.ayat.sunting{background:#fff;min-height:130px}.bt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}.h2{font-size:20px;color:var(--navy2);margin:18px 0 4px}.list{padding-left:20px}.list li{margin:8px 0}.btnH{background:var(--gold);color:var(--navy);font-size:18px;padding:14px 30px;min-height:54px;box-shadow:0 4px 14px rgba(242,183,5,.45)}.btnH:hover{background:#ffc928}.msg{font-weight:600}.msg.ok{color:var(--green)}.msg.err{color:var(--red)}[hidden]{display:none!important}a{color:var(--navy2);font-weight:600}.mn a{color:#fff}.mn a.on{color:var(--navy)}'
 ].join('');
 
 const JS_ = [
@@ -501,6 +509,6 @@ const JS_ = [
   "if(!d.pen)return err('Sila isi nama penyelaras.');if(!d.guna)return err('Sila pilih Ya atau Tidak untuk Guna AI.');",
   "if(d.guna==='Ya'){if([d.lm,d.ind,d.grp,d.asm].indexOf('Ya')<0)return err('Pilih Ya pada sekurang-kurangnya satu tab AUTHOR.');if(d.hur.length<10)return err('Sila huraikan aktiviti AI secara ringkas.')}if(['gritt','sc','sdg','bai','lp'].some(function(k){return !d[k]&&f.querySelector('input[name=\"s_'+k+'\"]')&&(k!=='bai'||d.guna==='Ya')}))return err('Sila pilih Sudah atau Belum bagi setiap status tugas.');if(naik)return err('Tunggu Lesson Plan selesai dimuat naik.');if(d.lp==='Sudah'&&lf.getAttribute('data-ada')!=='1')return err('Muat naik Lesson Plan dahulu, atau pilih Belum.');",
   "var b=f.querySelector('button[type=submit]');b.disabled=true;m.className='msg';m.textContent='Menghantar...';",
-  "google.script.run.withSuccessHandler(function(r){b.disabled=false;if(!r||!r.ok)return err((r&&r.error)||'Tidak berjaya disimpan. Cuba lagi.');m.className='msg ok';m.textContent='Terima kasih. Pengisytiharan '+r.code+' telah disimpan pada '+r.tarikh+'.';var k=document.getElementById('back');if(k&&r.back)k.href=r.back;['backp','backTop'].forEach(function(i){var e=document.getElementById(i);if(e)e.hidden=false});var t2=document.querySelector('#backTop a');if(t2&&r.back)t2.href=r.back;if(r.ayat!=null){ay.value=r.ayat;kotor=false;if(d.guna!=='Ya'){ed=false;sunt=''}upd()}})",
+  "google.script.run.withSuccessHandler(function(r){b.disabled=false;if(!r||!r.ok)return err((r&&r.error)||'Tidak berjaya disimpan. Cuba lagi.');m.className='msg ok';m.textContent='Terima kasih. Pengisytiharan '+r.code+' telah disimpan pada '+r.tarikh+'.';var k=document.getElementById('back');if(k&&r.back)k.href=r.back;['backp','backTop'].forEach(function(i){var e=document.getElementById(i);if(e)e.hidden=false});if(r.back)Array.prototype.forEach.call(document.querySelectorAll('#backTop a[data-h]'),function(a){var h=a.getAttribute('data-h');a.href=h==='pemetaan'?r.back:r.back.split('#')[0]+'#'+h});if(r.ayat!=null){ay.value=r.ayat;kotor=false;if(d.guna!=='Ya'){ed=false;sunt=''}upd()}})",
   ".withFailureHandler(function(){b.disabled=false;err('Tidak dapat dihantar. Semak sambungan internet dan cuba lagi.')}).saveAi(d)});"
 ].join('');
