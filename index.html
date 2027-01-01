@@ -161,7 +161,8 @@ dialog#intro h2{font-size:24px;color:light-dark(#1d4a8f,#9dbcf0);margin-bottom:1
 <ol>
 <li>Buka borang dalam tab <a href="#isytihar">Pengisytiharan</a> dan pilih kursus anda.</li>
 <li>Tekan <b>Salin ayat GRITT</b>, tampal di tempat nombor 1.</li>
-<li>Tekan <b>Salin ayat AI</b>, tampal di tempat nombor 2.</li></ol>
+<li>Tekan <b>Salin ayat AI</b>, tampal di tempat nombor 2.</li>
+<li><b>Wajib:</b> muat naik Lesson Plan yang telah dikemas kini dalam borang yang sama, sebaiknya yang sudah ada tandatangan mantan ketua jabatan. Fail ini untuk simpanan Ketua Program.</li></ol>
 <a href="item13-tampal.png" target="_blank" rel="noopener"><img class="shot" src="item13-tampal.png" alt="Item 13 Lesson Plan IUXD: ayat GRITT ditampal terus di bawah kod GRITT nombor 3, ayat AI ditampal di bahagian paling bawah item 13" loading="lazy"></a>
 <p>Ayat SDG sudah ada dalam Lesson Plan, tak perlu diubah. Pastikan kod GRITT di nombor 3 sama dengan tab <a href="#pemetaan">Pemetaan kursus</a>. Jika ayat GRITT sudah ada, tambah ayat AI sahaja. Jika kursus tidak menggunakan AI, langkau ayat AI.</p>
 <p class="txt">Contoh: Intelligent User Experience Design (DAT21603). Tekan gambar untuk besarkan.</p>
@@ -195,7 +196,7 @@ dialog#intro h2{font-size:24px;color:light-dark(#1d4a8f,#9dbcf0);margin-bottom:1
 <li>Semak SC, GRITT dan SDG kursus anda dalam tab <a href="#pemetaan">Pemetaan kursus</a>.</li>
 <li>Isi dan hantar borang dalam tab <a href="#isytihar">Pengisytiharan</a>, sebelum 8 Januari 2027.</li>
 <li>Tanda Yes pada GRITT dan SC bagi penilaian yang dipetakan dalam <a href="#sas">SAS</a>. Kursus tanpa SC kekal NA dan 0.</li>
-<li>Masukkan ayat GRITT dan ayat AI dalam <a href="#lesson-plan">item 13 Lesson Plan</a>.</li>
+<li>Masukkan ayat GRITT dan ayat AI dalam <a href="#lesson-plan">item 13 Lesson Plan</a>, kemudian <b>muat naik Lesson Plan itu dalam borang (wajib)</b>.</li>
 <li>Rekod SDG dan AI dalam <a href="#author">AUTHOR</a>.</li>
 </ol>
 <p>Apabila setiap tugas siap, kemas kini statusnya kepada Sudah dalam borang pengisytiharan.</p>
@@ -355,7 +356,7 @@ function fill(keep){if(keep&&!q.value.trim()){const k=C.find(x=>x.code===keep);i
 if(keep&&L.some(c=>c.code===keep))sel.value=keep;return L}
 
 function aiTag(code){return''}
-function aiForm(c){if(!AI_URL)return'';return `<h2>Pengisytiharan</h2><p>Pilih kursus anda di atas, kemudian buka borang. Isytihar sama ada kursus menggunakan AI dalam PdP, tab AUTHOR yang ada bukti aktiviti AI, huraian ringkas aktiviti itu, dan status tugas SAS, AUTHOR dan Lesson Plan (Sudah atau Belum).</p><p class="txt" style="background:var(--panel);border-left:4px solid var(--navy2);padding:10px 12px;border-radius:8px"><b>Tarikh akhir pengisytiharan: Jumaat, 8 Januari 2027 (minggu ulang kaji)</b></p>${BELUM?'<p class="txt" style="background:#fff7dc;border-left:4px solid var(--gold);padding:10px 12px;border-radius:8px">Masih ada tugas berstatus <b>Belum</b>. Buka semula borang dan tukar kepada Sudah selepas tugas itu siap.</p>':''}<div class="aibox"><div class="code">${esc(c.code)} · ${semName(c.sem)}</div><h3>${esc(c.name)}</h3>
+function aiForm(c){if(!AI_URL)return'';return `<h2>Pengisytiharan</h2><p>Pilih kursus anda di atas, kemudian buka borang. Isytihar sama ada kursus menggunakan AI dalam PdP, tab AUTHOR yang ada bukti aktiviti AI, huraian ringkas aktiviti itu, dan status tugas SAS, AUTHOR dan Lesson Plan (Sudah atau Belum). <b>Wajib: muat naik Lesson Plan yang sudah ada ayat GRITT dan ayat AI dalam item 13.</b></p><p class="txt" style="background:var(--panel);border-left:4px solid var(--navy2);padding:10px 12px;border-radius:8px"><b>Tarikh akhir pengisytiharan: Jumaat, 8 Januari 2027 (minggu ulang kaji)</b></p>${BELUM?'<p class="txt" style="background:#fff7dc;border-left:4px solid var(--gold);padding:10px 12px;border-radius:8px">Masih ada tugas berstatus <b>Belum</b>. Buka semula borang dan tukar kepada Sudah selepas tugas itu siap.</p>':''}<div class="aibox"><div class="code">${esc(c.code)} · ${semName(c.sem)}</div><h3>${esc(c.name)}</h3>
 <p class="txt">Borang perlu log masuk akaun Google UTHM (e-mel @uthm.edu.my) dan hanya memaparkan kursus yang anda selaraskan. Jawapan dan e-mel anda disimpan terus dalam rekod Ketua Program. Anda boleh buka semula borang untuk mengubah jawapan, contohnya dari Belum kepada Sudah.</p>
 <p style="margin:14px 0 0"><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="${AI_URL}?isytihar=1${myCodes().includes(c.code)||KPU?'&code='+encodeURIComponent(c.code):''}">Buka borang pengisytiharan ${myCodes().includes(c.code)||KPU?esc(c.code):'kursus saya'}</a>${KPU?` <a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="${AI_URL}?isytihar=1&ringkasan=1">Ringkasan KP</a>`:''}</p></div>`}
 function show(code){const c=C.find(x=>x.code===code);
