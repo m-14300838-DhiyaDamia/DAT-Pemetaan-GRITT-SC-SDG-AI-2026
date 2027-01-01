@@ -279,7 +279,11 @@ function ringkasanPage_() {
   }).join('');
   let fol;
   try { fol = '<p><a href="https://drive.google.com/drive/folders/' + folderLp_() + '" target="_blank" rel="noopener">Buka folder semua Lesson Plan</a></p>'; }
-  catch (err) { fol = '<p class="msg err">Folder Lesson Plan belum boleh digunakan: ' + esc(err && err.message || err) + '</p>'; }
+  catch (err) {
+    let izin = '';
+    try { izin = ScriptApp.getAuthorizationInfo(ScriptApp.AuthMode.FULL).getAuthorizationUrl() || ''; } catch (e2) {}
+    fol = '<p class="msg err">Folder Lesson Plan belum boleh digunakan. ' + (izin ? '<a href="' + esc(izin) + '" target="_top">Beri kebenaran simpan fail</a>' : esc(err && err.message || err)) + '</p>';
+  }
   const body = '<style>.w{max-width:1180px}.kad{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}.kad div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}.kad b{display:block;font-size:26px;color:var(--navy);line-height:1.2}.kad span{font-size:14px;color:var(--mute)}' +
     '.tap{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 12px}.tap select{font:inherit;padding:10px 12px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:#fff;max-width:100%}.tap label{font-weight:600;display:grid;gap:4px}' +
     'table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:15px}thead th{background:var(--navy);color:#fff;position:sticky;top:0}tbody th{font-weight:400;min-width:200px}tbody th a{font-weight:700}tbody th span,td small,th small{display:block}small{color:var(--mute);font-size:13px;margin-top:3px}' +
