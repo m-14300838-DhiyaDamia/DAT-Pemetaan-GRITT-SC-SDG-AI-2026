@@ -9,7 +9,8 @@ const AI_ID = '1qmvxXBuQ5FcDCGUMv1yQ5MCOVGQo9RCajn4CtVDXhro';
 const AI_TAB = 'Pengisytiharan AI';
 const AI_FIRST = 5;   // baris kursus pertama. Lajur: A kod, B nama, C penyelaras, D Guna AI, E-H tab AUTHOR, I huraian, J tarikh, K e-mel penyelaras, L dikemas kini oleh,
 //                    M status SAS (GRITT & SC), N status AUTHOR (SDG & AI), O status Lesson Plan item 13 (Sudah/Belum),
-//                    P ayat GRITT item 13, Q ayat AI item 13 (P dan Q dijana skrip, jangan taip))
+//                    P ayat GRITT item 13, Q ayat AI item 13 (P dan Q dijana skrip, jangan taip),
+//                    R ayat AI yang disunting penyelaras (kosong = guna ayat standard). Jika R berisi, Q ikut R.
 const KP = ['rosfuzah@uthm.edu.my'];
 const DOMAIN = '@uthm.edu.my';
 const PAGE = 'https://m-14300838-dhiyadamia.github.io/DAT-Pemetaan-GRITT-SC-SDG-AI-2026/';
@@ -55,11 +56,12 @@ function uthmEmail_() {
 function rows_(sh) {
   const n = sh.getLastRow() - AI_FIRST + 1;
   if (n < 1) return [];
-  return sh.getRange(AI_FIRST, 1, n, 17).getDisplayValues().map((r, i) => ({
+  if (sh.getMaxColumns() < 18) sh.insertColumnsAfter(sh.getMaxColumns(), 18 - sh.getMaxColumns());
+  return sh.getRange(AI_FIRST, 1, n, 18).getDisplayValues().map((r, i) => ({
     row: AI_FIRST + i, code: cl(r[0]).replace(/\s/g, '').toUpperCase(), name: cl(r[1]), pen: cl(r[2]), guna: cl(r[3]),
     lm: cl(r[4]), ind: cl(r[5]), grp: cl(r[6]), asm: cl(r[7]), hur: String(r[8] || '').trim(), tarikh: cl(r[9]),
     emails: cl(r[10]).toLowerCase().split(/[\s,;]+/).filter(Boolean), oleh: cl(r[11]),
-    sas: cl(r[12]), author: cl(r[13]), lp: cl(r[14])
+    sas: cl(r[12]), author: cl(r[13]), lp: cl(r[14]), aye: String(r[17] || '').trim()
   })).filter(x => /^DAT\d{5}$/.test(x.code));
 }
 
@@ -149,13 +151,15 @@ function ayatAi_(x) {
   return 'This course will require students to use ' + (a.length ? 'AI tools such as ' + listEn_(a) : 'AI tools') + ' in ' + listEn_(t) + '.' + (lm ? ' Students are also ' + lm : '') + dek;
 }
 
+// Ayat AI yang digunakan: suntingan penyelaras jika ada, jika tidak ayat standard.
+function ayatAiGuna_(x) { return x.guna === 'Ya' ? (x.aye || ayatAi_(x)) : ''; }
+
 // Isi lajur P (ayat GRITT) untuk semua kursus dan Q (ayat AI) untuk kursus yang sudah isytihar. Jalankan dari editor bila perlu.
 function isiAyatItem13() {
   const sh = SpreadsheetApp.openById(AI_ID).getSheetByName(AI_TAB);
   hdr_(sh);
   const L = rows_(sh);
-  L.forEach(x => sh.getRange(x.row, 16, 1, 2).setValues([[ayatGritt_(x.code), ayatAi_(x)]]));
-  sh.getRange(AI_FIRST - 1, 18, sh.getLastRow() - AI_FIRST + 2, 1).clear();
+  L.forEach(x => sh.getRange(x.row, 16, 1, 2).setValues([[ayatGritt_(x.code), ayatAiGuna_(x)]]));
   return L.filter(x => ayatGritt_(x.code)).length + ' / ' + L.length + ' kursus ada ayat GRITT';
 }
 function hdr_(sh) {
@@ -163,7 +167,10 @@ function hdr_(sh) {
     sh.getRange(AI_FIRST - 1, 10).copyTo(sh.getRange(AI_FIRST - 1, 16, 1, 2), SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
     sh.getRange(AI_FIRST - 1, 16, 1, 2).setValues([['Ayat GRITT item 13', 'Ayat AI item 13']]);
   }
-
+  if (cl(sh.getRange(AI_FIRST - 1, 18).getDisplayValue()) !== 'Ayat AI disunting penyelaras') {
+    sh.getRange(AI_FIRST - 1, 10).copyTo(sh.getRange(AI_FIRST - 1, 18), SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
+    sh.getRange(AI_FIRST - 1, 18).setValue('Ayat AI disunting penyelaras');
+  }
 }
 
 // Semester kursus ditawarkan (Cuja, 29 Dis): Ethics = Sem Khas; IUXD dan kursus tanpa penyelaras = Sem 2; yang lain Sem 1.
@@ -209,7 +216,8 @@ function aiPage_(raw, intro) {
     '<label class="f" for="hur">Huraian aktiviti AI</label><textarea id="hur" maxlength="1500" placeholder="Contoh: Dalam Lab 9, pelajar menggunakan plugin AI Attention Insight dalam Figma untuk menilai reka bentuk skrin.">' + esc(a.hur) + '</textarea><p class="mute" id="hs" style="margin:4px 0">Huraian disimpan secara automatik.</p></div>' +
     '<h2 class="h2">Ayat item 13 (standard)</h2><p class="mute">Dalam Bahasa Inggeris, format Advisory Note CAD. Salin dan tampal ke item 13 silibus dan Lesson Plan. Ayat SC dan SDG sedia ada dalam silibus tidak berubah.</p>' +
     '<label class="f" for="ayg">Ayat GRITT (daripada pemetaan kursus)</label><p class="mute" style="margin:0 0 6px">Tampal ayat GRITT ini di bawah kod GRITT dalam item 13 Lesson Plan.</p><textarea id="ayg" class="ayat" readonly rows="3">' + esc(ayatGritt_(code) || 'Tiada GRITT dipetakan untuk kursus ini.') + '</textarea><p><button class="btn2 salin" type="button" data-t="ayg">Salin ayat GRITT</button> <span class="mute sm"></span></p>' +
-    '<label class="f" for="aya">Ayat AI (daripada pengisytiharan anda)</label><p class="mute" style="margin:0 0 6px">Tampal ayat AI ini di bahagian paling bawah item 13 Lesson Plan.</p><textarea id="aya" class="ayat" readonly rows="3">' + esc(ayatAi_(a) || 'Tiada ayat AI: kursus belum diisytihar atau tidak menggunakan AI.') + '</textarea><p><button class="btn2 salin" type="button" data-t="aya">Salin ayat AI</button> <span class="mute sm"></span></p>' +
+    '<label class="f" for="aya">Ayat AI (daripada pengisytiharan anda)</label><p class="mute" style="margin:0 0 6px">Ayat ini dijana daripada huraian anda. Anda boleh membaikinya terus dalam kotak ini, kemudian tekan Simpan ayat AI. Tampal ayat ini di bahagian paling bawah item 13 Lesson Plan.</p><textarea id="aya" class="ayat sunting" rows="5" maxlength="1500" data-e="' + (a.guna === 'Ya' && a.aye ? 1 : 0) + '">' + esc(ayatAiGuna_(a)) + '</textarea><p class="mute" id="as" role="status" aria-live="polite" style="margin:4px 0 8px"></p>' +
+    '<p class="bt"><button class="btn2" type="button" id="simpanAyat">Simpan ayat AI</button> <button class="btn2 salin" type="button" data-t="aya">Salin ayat AI</button> <button class="btn2" type="button" id="asalAyat">Guna semula ayat standard</button> <span class="mute sm"></span></p>' +
     '<h2 class="h2">Status tugas penyelaras</h2><p class="mute">Nyatakan sama ada anda sudah melaksanakan setiap tugas bagi kursus ini (arahan Timbalan Dekan Akademik). Pilih Belum jika belum siap, dan kemas kini semula selepas siap.</p><div class="row">' +
     [['s_sas', 'SAS', 'GRITT dan SC ditanda Yes pada penilaian yang dipetakan', a.sas], ['s_author', 'AUTHOR', 'Bukti SDG dan AI dimuat naik', a.author], ['s_lp', 'Lesson Plan item 13', 'Ayat GRITT dan ayat AI (di atas) telah ditambah dalam item 13', a.lp]]
       .map(t => '<div class="tq"><b>' + t[1] + '</b><span class="mute">' + t[2] + '</span>' + seg(t[0], t[3], t[1], ['Sudah', 'Belum']) + '</div>').join('') + '</div>' +
@@ -249,7 +257,33 @@ function simpanHuraian(d) {
     sh.getRange(x.row, 9, 1, 2).setValues([[hur, tarikh]]);
     sh.getRange(x.row, 12).setValue(em);
     const y = rows_(sh).find(r => r.code === code);
-    sh.getRange(x.row, 17).setValue(ayatAi_(y));
+    sh.getRange(x.row, 17).setValue(y.aye || ayatAi_(y));
+    return { ok: true, tarikh };
+  } finally {
+    lock.releaseLock();
+  }
+}
+// Simpan ayat AI yang disunting penyelaras (lajur R, dan Q ikut R). Ayat kosong = kembali kepada ayat standard.
+function simpanAyatAi(d) {
+  const em = uthmEmail_();
+  if (!em) return { ok: false, error: 'Sila log masuk dengan akaun Google UTHM.' };
+  d = d || {};
+  const code = cl(d.code).replace(/\s/g, '').toUpperCase();
+  if (!/^DAT\d{5}$/.test(code)) return { ok: false, error: 'Kod kursus tidak sah.' };
+  const aye = safe_(d.aye, 1500);
+  if (aye && aye.length < 20) return { ok: false, error: 'Ayat terlalu pendek untuk disimpan.' };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const sh = SpreadsheetApp.openById(AI_ID).getSheetByName(AI_TAB);
+    const x = rows_(sh).find(r => r.code === code);
+    if (!x) return { ok: false, error: 'Kursus ini tiada dalam senarai pengisytiharan AI.' };
+    if (!canEdit_(x, em)) return { ok: false, error: 'Anda tidak tersenarai sebagai penyelaras kursus ini.' };
+    hdr_(sh);
+    const tarikh = Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'd/M/yyyy HH:mm');
+    sh.getRange(x.row, 17, 1, 2).setValues([[aye || ayatAi_(x), aye]]);
+    sh.getRange(x.row, 10).setValue(tarikh);
+    sh.getRange(x.row, 12).setValue(em);
     return { ok: true, tarikh };
   } finally {
     lock.releaseLock();
@@ -295,8 +329,10 @@ function saveAi(d) {
     sh.getRange(row, 12, 1, 4).setValues([[em, st[0], st[1], st[2]]]);
     hdr_(sh);
     const y = rows_(sh).find(r => r.code === code);
-    const ayat = ayatAi_(y);
-    sh.getRange(row, 16, 1, 2).setValues([[ayatGritt_(code), ayat]]);
+    // d.aye: ayat yang disunting ('' = ayat standard). Halaman lama yang tidak menghantar aye tidak memadam suntingan sedia ada.
+    const aye = guna !== 'Ya' ? '' : (d.aye == null ? safe_(y.aye, 1500) : safe_(d.aye, 1500));
+    const ayat = guna === 'Ya' ? (aye || ayatAi_(y)) : '';
+    sh.getRange(row, 16, 1, 3).setValues([[ayatGritt_(code), ayat, aye]]);
     const ownRows = rows_(sh).filter(r => r.emails.includes(em));
     return { ok: true, code, tarikh, oleh: em, back: backUrl_(ownRows, em), ayat };
   } finally {
@@ -318,7 +354,7 @@ const CSS_ = [
   '.seg input:checked+label{background:var(--navy);color:#fff}.seg input:focus-visible+label,input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}',
   '.tq{background:var(--soft);border-radius:10px;padding:12px}.tq b{display:block}.tq .mute{display:block;margin-bottom:8px}',
   '.btn{font:700 16px system-ui,sans-serif;background:var(--navy);color:#fff;border:0;border-radius:10px;padding:12px 22px;min-height:48px;cursor:pointer}.btn:disabled{opacity:.6}',
-  '.btn2{font:700 15px system-ui,sans-serif;background:#fff;color:var(--navy);border:2px solid var(--navy);border-radius:10px;padding:10px 18px;min-height:44px;cursor:pointer}.ayat{background:var(--soft);min-height:90px}.h2{font-size:20px;color:var(--navy2);margin:18px 0 4px}.list{padding-left:20px}.list li{margin:8px 0}.btnH{background:var(--gold);color:var(--navy);font-size:18px;padding:14px 30px;min-height:54px;box-shadow:0 4px 14px rgba(242,183,5,.45)}.btnH:hover{background:#ffc928}.msg{font-weight:600}.msg.ok{color:var(--green)}.msg.err{color:var(--red)}[hidden]{display:none!important}a{color:var(--navy2);font-weight:600}'
+  '.btn2{font:700 15px system-ui,sans-serif;background:#fff;color:var(--navy);border:2px solid var(--navy);border-radius:10px;padding:10px 18px;min-height:44px;cursor:pointer}.ayat{background:var(--soft);min-height:90px}.ayat.sunting{background:#fff;min-height:130px}.bt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}.h2{font-size:20px;color:var(--navy2);margin:18px 0 4px}.list{padding-left:20px}.list li{margin:8px 0}.btnH{background:var(--gold);color:var(--navy);font-size:18px;padding:14px 30px;min-height:54px;box-shadow:0 4px 14px rgba(242,183,5,.45)}.btnH:hover{background:#ffc928}.msg{font-weight:600}.msg.ok{color:var(--green)}.msg.err{color:var(--red)}[hidden]{display:none!important}a{color:var(--navy2);font-weight:600}'
 ].join('');
 
 const JS_ = [
@@ -329,14 +365,23 @@ const JS_ = [
   "function err(t){m.className='msg err';m.textContent=t}",
   "var hu=document.getElementById('hur'),ay=document.getElementById('aya'),hs=document.getElementById('hs'),tm=null;",
   "function cur(){return {code:'__CODE__',guna:v('guna'),lm:v('t_lm'),ind:v('t_ind'),grp:v('t_grp'),asm:v('t_asm'),hur:hu.value.trim()}}",
-  "function upd(){if(ay)ay.value=ayatAi_(cur())||'Tiada ayat AI: kursus belum diisytihar atau tidak menggunakan AI.'}",
+  "var as=document.getElementById('as'),sb=document.getElementById('simpanAyat'),ab=document.getElementById('asalAyat'),ed=ay.getAttribute('data-e')==='1',kotor=false;",
+  "function nota(t,c){as.className=c||'mute';as.textContent=t}",
+  "function rupa(){var g=v('guna')==='Ya';ay.readOnly=!g;sb.disabled=!g;ab.hidden=!g||!ed;ay.placeholder=g?'Ayat akan keluar di sini selepas anda pilih tab AUTHOR dan isi huraian.':'Tiada ayat AI: kursus belum diisytihar atau tidak menggunakan AI.'}",
+  "function upd(){var g=v('guna')==='Ya';if(!g){ay.value='';nota('')}else{if(!ay.value)ed=false;if(!ed)ay.value=ayatAi_(cur())}rupa();if(g&&ed&&!kotor)nota('Ayat ini telah disunting. Perubahan pada huraian tidak akan mengubahnya.');else if(!ed)nota('')}",
+  "var sunt=ed?ay.value:'';ay.addEventListener('input',function(){ed=true;kotor=true;sunt=ay.value;rupa();nota('Ayat belum disimpan. Tekan Simpan ayat AI.')});",
+  "f.addEventListener('change',function(e){if(e.target.name==='guna'&&e.target.value==='Ya'&&ed&&!ay.value)ay.value=sunt});",
+  "function hantarAyat(t,siap){sb.disabled=ab.disabled=true;nota('Menyimpan ayat...');google.script.run.withSuccessHandler(function(r){sb.disabled=ab.disabled=false;if(r&&r.ok){if(ay.value.trim()===t||!t){kotor=false;nota(siap+' '+r.tarikh+'.','msg ok')}else nota('Ayat belum disimpan. Tekan Simpan ayat AI.')}else nota((r&&r.error)||'Ayat belum disimpan. Cuba lagi.','msg err')}).withFailureHandler(function(){sb.disabled=ab.disabled=false;nota('Ayat belum disimpan. Semak sambungan internet.','msg err')}).simpanAyatAi({code:'__CODE__',aye:t})}",
+  "sb.addEventListener('click',function(){var t=ay.value.trim();if(t.length<20)return nota('Ayat terlalu pendek untuk disimpan.','msg err');if(t===ayatAi_(cur())){ed=false;rupa();return hantarAyat('','Ayat standard disimpan pada')}ed=true;rupa();hantarAyat(t,'Ayat anda disimpan pada')});",
+  "ab.addEventListener('click',function(){ed=false;kotor=false;sunt='';ay.value=ayatAi_(cur());rupa();hantarAyat('','Kembali kepada ayat standard pada')});",
+  "upd();",
   "function simpan(){var d=cur();if(d.guna!=='Ya'||d.hur.length<10)return;hs.textContent='Menyimpan huraian...';google.script.run.withSuccessHandler(function(r){hs.textContent=r&&r.ok?'Huraian disimpan secara automatik.':((r&&r.error)||'Huraian belum disimpan.')}).withFailureHandler(function(){hs.textContent='Huraian belum disimpan. Semak sambungan internet.'}).simpanHuraian(d)}",
   "if(hu){hu.addEventListener('input',function(){upd();clearTimeout(tm);tm=setTimeout(simpan,2000)})}f.addEventListener('change',upd);",
   "f.addEventListener('submit',function(e){e.preventDefault();",
-  "var d={code:'__CODE__',pen:f.querySelector('#pen').value.trim(),guna:v('guna'),lm:v('t_lm'),ind:v('t_ind'),grp:v('t_grp'),asm:v('t_asm'),hur:f.querySelector('#hur').value.trim(),sas:v('s_sas'),author:v('s_author'),lp:v('s_lp')};",
+  "var d={code:'__CODE__',pen:f.querySelector('#pen').value.trim(),guna:v('guna'),lm:v('t_lm'),ind:v('t_ind'),grp:v('t_grp'),asm:v('t_asm'),hur:f.querySelector('#hur').value.trim(),sas:v('s_sas'),author:v('s_author'),lp:v('s_lp'),aye:(ed&&v('guna')==='Ya')?ay.value.trim():''};",
   "if(!d.pen)return err('Sila isi nama penyelaras.');if(!d.guna)return err('Sila pilih Ya atau Tidak untuk Guna AI.');",
   "if(d.guna==='Ya'){if([d.lm,d.ind,d.grp,d.asm].indexOf('Ya')<0)return err('Pilih Ya pada sekurang-kurangnya satu tab AUTHOR.');if(d.hur.length<10)return err('Sila huraikan aktiviti AI secara ringkas.')}if(!d.sas||!d.author||!d.lp)return err('Sila pilih Sudah atau Belum bagi SAS, AUTHOR dan Lesson Plan.');",
   "var b=f.querySelector('button[type=submit]');b.disabled=true;m.className='msg';m.textContent='Menghantar...';",
-  "google.script.run.withSuccessHandler(function(r){b.disabled=false;if(!r||!r.ok)return err((r&&r.error)||'Tidak berjaya disimpan. Cuba lagi.');m.className='msg ok';m.textContent='Terima kasih. Pengisytiharan '+r.code+' telah disimpan pada '+r.tarikh+'.';var k=document.getElementById('back');if(k&&r.back)k.href=r.back;['backp','backTop'].forEach(function(i){var e=document.getElementById(i);if(e)e.hidden=false});var t2=document.querySelector('#backTop a');if(t2&&r.back)t2.href=r.back;if(r.ayat!=null)document.getElementById('aya').value=r.ayat||'Tiada ayat AI: kursus tidak menggunakan AI.'})",
+  "google.script.run.withSuccessHandler(function(r){b.disabled=false;if(!r||!r.ok)return err((r&&r.error)||'Tidak berjaya disimpan. Cuba lagi.');m.className='msg ok';m.textContent='Terima kasih. Pengisytiharan '+r.code+' telah disimpan pada '+r.tarikh+'.';var k=document.getElementById('back');if(k&&r.back)k.href=r.back;['backp','backTop'].forEach(function(i){var e=document.getElementById(i);if(e)e.hidden=false});var t2=document.querySelector('#backTop a');if(t2&&r.back)t2.href=r.back;if(r.ayat!=null){ay.value=r.ayat;kotor=false;if(d.guna!=='Ya'){ed=false;sunt=''}upd()}})",
   ".withFailureHandler(function(){b.disabled=false;err('Tidak dapat dihantar. Semak sambungan internet dan cuba lagi.')}).saveAi(d)});"
 ].join('');
