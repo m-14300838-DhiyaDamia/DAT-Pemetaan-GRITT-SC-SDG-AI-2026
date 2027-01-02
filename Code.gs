@@ -77,6 +77,9 @@ function canEdit_(x, em) { return KP.includes(em) || x.emails.includes(em); }
 // Sudah isytihar: Guna AI dan ketiga-tiga status tugas telah dipilih.
 const done_ = x => !!(x.guna && x.sas && x.author && x.lp);
 const belum_ = x => [x.sas, x.author, x.lp].includes('Belum');
+// Peringatan muat naik Lesson Plan (wajib) bagi penyelaras yang sudah mengisytihar tetapi belum memuat naik fail.
+const lpBelum_ = ownRows => '<div class="tq" style="margin:0 0 14px;background:#fff6d6;border:2px solid #f2b705"><b>Wajib: muat naik Lesson Plan yang telah dikemas kini</b><span style="display:block;margin:4px 0 10px">Tekan butang di bawah, pilih fail Lesson Plan dalam borang, kemudian tekan Hantar pengisytiharan.</span>' +
+  ownRows.filter(x => !x.lpf).map(x => '<p style="margin:0 0 8px"><a class="btn" style="display:inline-block;text-decoration:none" href="' + ScriptApp.getService().getUrl() + '?isytihar=1&code=' + x.code + '#lpx" target="_top">Muat naik Lesson Plan ' + x.code + '</a></p>').join('') + '</div>';
 // Sudah hantar sekurang-kurangnya sekali (atau tiada kursus sendiri): boleh terus ke halaman pemetaan.
 const hantar_ = ownRows => !ownRows.length || ownRows.some(done_);
 // Pautan kembali ke halaman pemetaan, dengan tanda sudah isytihar (done) dan masih ada Belum (belum).
@@ -223,7 +226,7 @@ function aiPage_(raw, intro) {
   const own = ownRows.map(x => x.code);
   back = '<p id="backp"' + (hantar_(ownRows) ? '' : ' hidden') + '><a id="back" class="btn" style="display:inline-block;text-decoration:none" href="' + backUrl_(ownRows, em) + '" target="_top">' + (own.length ? 'Lihat pemetaan kursus saya' : 'Ke halaman pemetaan') + '</a></p>';
   // Dari pop-up halaman pemetaan: jika semua kursus sendiri sudah diisytihar, tidak perlu isi semula.
-  if (intro && ownRows.length && ownRows.every(done_)) return shell_('Pengisytiharan', '<h1>Anda sudah membuat pengisytiharan</h1><p>Rekod pengisytiharan bagi ' + ownRows.map(x => '<b>' + x.code + '</b> ' + esc(x.name)).join(', ') + ' sudah ada. Anda tidak perlu mengisytihar semula.</p>' + (ownRows.some(belum_) ? '<p class="mute">Masih ada tugas berstatus Belum. Buka semula borang dari tab Pengisytiharan selepas tugas itu siap.</p>' : '') + back);
+  if (intro && ownRows.length && ownRows.every(done_)) return shell_('Pengisytiharan', '<h1>Anda sudah membuat pengisytiharan</h1><p>Rekod pengisytiharan bagi ' + ownRows.map(x => '<b>' + x.code + '</b> ' + esc(x.name)).join(', ') + ' sudah ada. ' + (ownRows.every(x => x.lpf) ? 'Anda tidak perlu mengisytihar semula.</p>' : 'Jawapan anda tidak perlu diisi semula, tetapi Lesson Plan belum dimuat naik.</p>' + lpBelum_(ownRows)) + (ownRows.some(belum_) ? '<p class="mute">Masih ada tugas berstatus Belum. Buka semula borang dari tab Pengisytiharan selepas tugas itu siap.</p>' : '') + back);
   if (!mine.length) return shell_('Pengisytiharan', '<h1>Tiada kursus untuk e-mel ini</h1><p>Anda log masuk sebagai ' + esc(em) + ', tetapi e-mel ini tidak tersenarai sebagai penyelaras mana-mana kursus DAT untuk Sem 1 2026/2027. Jika anda penyelaras kursus, hubungi Ketua Program DAT.</p>' + back);
   let a = want ? mine.find(x => x.code === want) : (mine.length === 1 ? mine[0] : null);
   if (want && !a) return shell_('Pengisytiharan', '<h1>' + esc(want) + '</h1><p>Anda tidak tersenarai sebagai penyelaras kursus ini. Hubungi Ketua Program DAT jika ini tidak betul.</p>' + back);
