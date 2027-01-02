@@ -163,6 +163,7 @@ function bahagianAktiviti_(x) {
   }).join(' ');
 }
 function ayatAi_(x) {
+  if (x.guna === 'Tidak') return 'This course does not incorporate AI tools in its learning materials, activities or assessment.';
   if (x.guna !== 'Ya' || !x.hur) return '';
   const t = [['ind', 'individual activities'], ['grp', 'group activities'], ['asm', 'assessment']].filter(y => x[y[0]] === 'Ya').map(y => y[1]);
   const lm = x.lm === 'Ya' ? 'exposed to various uses of AI tools in this field through the learning materials.' : '';
@@ -173,7 +174,7 @@ function ayatAi_(x) {
 }
 
 // Ayat AI yang digunakan: suntingan penyelaras jika ada, jika tidak ayat standard.
-function ayatAiGuna_(x) { return x.guna === 'Ya' ? (x.aye || ayatAi_(x)) : ''; }
+function ayatAiGuna_(x) { return x.guna === 'Ya' ? (x.aye || ayatAi_(x)) : ayatAi_(x); }
 
 // Isi lajur P (ayat GRITT) untuk semua kursus dan Q (ayat AI) untuk kursus yang sudah isytihar. Jalankan dari editor bila perlu.
 function isiAyatItem13() {
@@ -245,13 +246,13 @@ function aiPage_(raw, intro) {
     '<label class="f" for="hur">Huraian aktiviti AI</label><textarea id="hur" maxlength="1500" placeholder="Contoh: Dalam Lab 9, pelajar menggunakan plugin AI Attention Insight dalam Figma untuk menilai reka bentuk skrin.">' + esc(a.hur) + '</textarea><p class="mute" id="hs" style="margin:4px 0">Huraian disimpan secara automatik.</p></div>' +
     '<h2 class="h2">Ayat item 13 (standard)</h2><p class="mute">Dalam Bahasa Inggeris, format Advisory Note CAD. Salin dan tampal ke item 13 silibus dan Lesson Plan. Ayat SC dan SDG sedia ada dalam silibus tidak berubah.</p>' +
     '<label class="f" for="ayg">Ayat GRITT (daripada pemetaan kursus)</label><p class="mute" style="margin:0 0 6px">Tampal ayat GRITT ini di bawah kod GRITT dalam item 13 Lesson Plan.</p><textarea id="ayg" class="ayat" readonly rows="3">' + esc(ayatGritt_(code) || 'Tiada GRITT dipetakan untuk kursus ini.') + '</textarea><p><button class="btn2 salin" type="button" data-t="ayg">Salin ayat GRITT</button> <span class="mute sm"></span></p>' +
-    '<label class="f" for="aya">Ayat AI (daripada pengisytiharan anda)</label><p class="mute" style="margin:0 0 6px">Ayat ini dijana daripada huraian anda. Anda boleh membaikinya terus dalam kotak ini, kemudian tekan Simpan ayat AI. Tampal ayat ini di bahagian paling bawah item 13 Lesson Plan.</p><textarea id="aya" class="ayat sunting" rows="5" maxlength="1500" data-e="' + (a.guna === 'Ya' && a.aye ? 1 : 0) + '">' + esc(ayatAiGuna_(a)) + '</textarea><p class="mute" id="as" role="status" aria-live="polite" style="margin:4px 0 8px"></p>' +
+    '<label class="f" for="aya">Ayat AI (daripada pengisytiharan anda)</label><p class="mute" style="margin:0 0 6px">Jika kursus guna AI, ayat ini dijana daripada huraian anda. Anda boleh membaikinya dalam kotak ini, kemudian tekan Simpan ayat AI. Jika kursus tidak guna AI, ayat standard yang sama disediakan untuk semua kursus. Tampal ayat ini di bahagian paling bawah item 13 Lesson Plan.</p><textarea id="aya" class="ayat sunting" rows="5" maxlength="1500" data-e="' + (a.guna === 'Ya' && a.aye ? 1 : 0) + '">' + esc(ayatAiGuna_(a)) + '</textarea><p class="mute" id="as" role="status" aria-live="polite" style="margin:4px 0 8px"></p>' +
     '<p class="bt"><button class="btn2" type="button" id="simpanAyat">Simpan ayat AI</button> <button class="btn2 salin" type="button" data-t="aya">Salin ayat AI</button> <button class="btn2" type="button" id="asalAyat">Guna semula ayat standard</button> <span class="mute sm"></span></p>' +
     '<h2 class="h2">Status tugas penyelaras</h2><p class="mute">Nyatakan sama ada anda sudah melaksanakan setiap tugas bagi kursus ini (arahan Timbalan Dekan Akademik). Pilih Belum jika belum siap, dan kemas kini semula selepas siap.</p><div class="row">' +
     [['s_gritt', 'GRITT dalam SAS', 'GRITT ditanda Yes pada penilaian yang dipetakan', ss.gritt, pl.gritt], ['s_sc', 'SC dalam SAS', 'SC ditanda Yes pada penilaian yang dipetakan', ss.sc, pl.sc],
       ['s_sdg', 'Bukti SDG dalam AUTHOR', 'Bukti aktiviti SDG dimuat naik', ss.sdg, pl.sdg], ['s_bai', 'Bukti AI dalam AUTHOR', 'Bukti aktiviti AI dimuat naik', ss.bai, true], ['s_lp', 'Lesson Plan item 13', 'Ayat GRITT dan ayat AI (di atas) telah ditambah dalam item 13', a.lp, true]]
       .map(t => '<div class="tq"' + (t[0] === 's_bai' ? ' id="bx"' + (a.guna === 'Ya' ? '' : ' hidden') : '') + '><b>' + t[1] + '</b><span class="mute">' + t[2] + '</span>' + (t[4] ? seg(t[0], t[3], t[1], ['Sudah', 'Belum']) : '<b class="mute">Tiada dalam pemetaan kursus ini</b>') + '</div>').join('') + '</div>' +
-    '<div id="lpx" class="tq" style="margin:0 0 14px;background:#fff6d6;border:2px solid var(--gold)"><b>Wajib: muat naik Lesson Plan yang telah dikemas kini</b><span style="display:block;margin:4px 0 6px">Pastikan ' + (a.guna === 'Tidak' ? 'ayat GRITT' : 'ayat GRITT dan ayat AI') + ' (di atas) sudah ditampal dalam item 13. Sebaiknya muat naik Lesson Plan yang sudah ada tandatangan mantan ketua jabatan. Fail ini untuk simpanan Ketua Program.</span><span class="mute">PDF, Word atau Excel, maksimum 10 MB. Jika belum siap, pilih Belum dahulu, kemudian buka semula borang ini untuk memuat naiknya.</span>' +
+    '<div id="lpx" class="tq" style="margin:0 0 14px;background:#fff6d6;border:2px solid var(--gold)"><b>Wajib: muat naik Lesson Plan yang telah dikemas kini</b><span style="display:block;margin:4px 0 6px">Pastikan ayat GRITT dan ayat AI (di atas) sudah ditampal dalam item 13. Sebaiknya muat naik Lesson Plan yang sudah ada tandatangan mantan ketua jabatan. Fail ini untuk simpanan Ketua Program.</span><span class="mute">PDF, Word atau Excel, maksimum 10 MB. Jika belum siap, pilih Belum dahulu, kemudian buka semula borang ini untuk memuat naiknya.</span>' +
     '<input type="file" id="lpf" aria-label="Fail Lesson Plan" accept=".pdf,.doc,.docx,.xls,.xlsx" data-ada="' + (a.lpf ? 1 : 0) + '"><p id="lps" class="mute" role="status" aria-live="polite" style="margin:8px 0 0">' + (a.lpf ? 'Sudah dimuat naik: ' + esc(a.lpn) + '. Pilih fail baharu jika mahu menggantikannya.' : 'Belum ada fail.') + '</p></div>' +
     '<p><button class="btn btnH" type="submit">Hantar pengisytiharan</button></p>' + (hantar_(ownRows) ? '' : '<p class="mute">Tekan Hantar pengisytiharan untuk menyimpan. Selepas itu anda boleh melihat pemetaan kursus.</p>') + '<p id="m" class="msg" role="status" aria-live="polite"></p></form>' + back +
     (mine.length > 1 ? '<p><a href="' + ScriptApp.getService().getUrl() + '?isytihar=1" target="_top">Lihat semua kursus anda</a></p>' : '') + (KP.includes(em) ? kpBtn_() : '') + '<script>' + genJs_() + JS_.replace(/__CODE__/g, code) + '</script>';
@@ -454,7 +455,7 @@ function saveAi(d) {
     const y = rows_(sh).find(r => r.code === code);
     // d.aye: ayat yang disunting ('' = ayat standard). Halaman lama yang tidak menghantar aye tidak memadam suntingan sedia ada.
     const aye = guna !== 'Ya' ? '' : (d.aye == null ? safe_(y.aye, 1500) : safe_(d.aye, 1500));
-    const ayat = guna === 'Ya' ? (aye || ayatAi_(y)) : '';
+    const ayat = guna === 'Ya' ? (aye || ayatAi_(y)) : ayatAi_({ guna: guna });
     sh.getRange(row, 16, 1, 3).setValues([[ayatGritt_(code), ayat, aye]]);
     sh.getRange(row, 19, 1, 4).setValues([s4]);
     const ownRows = rows_(sh).filter(r => r.emails.includes(em));
@@ -492,10 +493,10 @@ const JS_ = [
   "function cur(){return {code:'__CODE__',guna:v('guna'),lm:v('t_lm'),ind:v('t_ind'),grp:v('t_grp'),asm:v('t_asm'),hur:hu.value.trim()}}",
   "var as=document.getElementById('as'),sb=document.getElementById('simpanAyat'),ab=document.getElementById('asalAyat'),ed=ay.getAttribute('data-e')==='1',kotor=false;",
   "function nota(t,c){as.className=c||'mute';as.textContent=t}",
-  "function rupa(){var g=v('guna')==='Ya';ay.readOnly=!g;sb.disabled=!g;ab.hidden=!g||!ed;ay.placeholder=g?'Ayat akan keluar di sini selepas anda pilih tab AUTHOR dan isi huraian.':'Tiada ayat AI: kursus belum diisytihar atau tidak menggunakan AI.'}",
-  "function upd(){var g=v('guna')==='Ya';if(!g){ay.value='';nota('')}else{if(!ay.value)ed=false;if(!ed)ay.value=ayatAi_(cur())}rupa();if(g&&ed&&!kotor)nota('Ayat ini telah disunting. Perubahan pada huraian tidak akan mengubahnya.');else if(!ed)nota('')}",
+  "function rupa(){var g=v('guna')==='Ya';ay.readOnly=!g;sb.disabled=!g;ab.hidden=!g||!ed;ay.placeholder=g?'Ayat akan keluar di sini selepas anda pilih tab AUTHOR dan isi huraian.':'Pilih Ya atau Tidak di atas. Ayat akan keluar di sini.'}",
+  "function upd(){var g=v('guna')==='Ya';if(!g){ay.value=ayatAi_(cur());nota(ay.value?'Ayat standard bagi kursus tanpa AI. Salin dan tampal di bahagian paling bawah item 13.':'')}else{if(!ay.value)ed=false;if(!ed)ay.value=ayatAi_(cur())}rupa();if(g&&ed&&!kotor)nota('Ayat ini telah disunting. Perubahan pada huraian tidak akan mengubahnya.');else if(g&&ed)nota('Ayat belum disimpan. Tekan Simpan ayat AI.');else if(g&&!ed)nota('')}",
   "var sunt=ed?ay.value:'';ay.addEventListener('input',function(){ed=true;kotor=true;sunt=ay.value;rupa();nota('Ayat belum disimpan. Tekan Simpan ayat AI.')});",
-  "f.addEventListener('change',function(e){if(e.target.name==='guna'&&e.target.value==='Ya'&&ed&&!ay.value)ay.value=sunt});",
+  "f.addEventListener('change',function(e){if(e.target.name==='guna'&&e.target.value==='Ya'&&ed)ay.value=sunt});",
   "function hantarAyat(t,siap){sb.disabled=ab.disabled=true;nota('Menyimpan ayat...');google.script.run.withSuccessHandler(function(r){sb.disabled=ab.disabled=false;if(r&&r.ok){if(ay.value.trim()===t||!t){kotor=false;nota(siap+' '+r.tarikh+'.','msg ok')}else nota('Ayat belum disimpan. Tekan Simpan ayat AI.')}else nota((r&&r.error)||'Ayat belum disimpan. Cuba lagi.','msg err')}).withFailureHandler(function(){sb.disabled=ab.disabled=false;nota('Ayat belum disimpan. Semak sambungan internet.','msg err')}).simpanAyatAi({code:'__CODE__',aye:t})}",
   "sb.addEventListener('click',function(){var t=ay.value.trim();if(t.length<20)return nota('Ayat terlalu pendek untuk disimpan.','msg err');if(t===ayatAi_(cur())){ed=false;rupa();return hantarAyat('','Ayat standard disimpan pada')}ed=true;rupa();hantarAyat(t,'Ayat anda disimpan pada')});",
   "ab.addEventListener('click',function(){ed=false;kotor=false;sunt='';ay.value=ayatAi_(cur());rupa();hantarAyat('','Kembali kepada ayat standard pada')});",
