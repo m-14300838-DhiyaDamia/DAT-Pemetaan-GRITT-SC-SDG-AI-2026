@@ -245,11 +245,14 @@ dialog#intro h2{font-size:24px;color:light-dark(#1d4a8f,#9dbcf0);margin-bottom:1
 <h2 id="introT">Pengisytiharan kursus anda</h2>
 <p>Penyelaras kursus perlu mengisytiharkan komponen AI dan status tugas (SAS, AUTHOR, Lesson Plan) bagi kursus masing-masing untuk Semester 1 2026/2027. Pengisytiharan dibuat sekali sahaja, dan boleh dikemas kini kemudian.</p>
 <p class="txt">Log masuk dengan akaun Google UTHM (e-mel @uthm.edu.my). Kursus anda akan dikenal pasti daripada e-mel, dan halaman ini akan terus memaparkan maklumat kursus anda.</p>
+<p class="txt"><b>Guna akaun UTHM, bukan Gmail peribadi.</b> Jika Google minta sahkan akaun, pilih e-mel @uthm.edu.my dan tekan Continue. Jika masih keluar "Sorry, unable to open the file", buka halaman ini dalam tetingkap Incognito (Ctrl+Shift+N) dan log masuk dengan akaun UTHM.</p>
 <div class="dlgb"><a class="btn" id="introGo" style="display:inline-flex;align-items:center;text-decoration:none" href="#">Log masuk dan buat pengisytiharan</a></div>
 </dialog>
 <script>
 // URL Web App Apps Script (Deploy > Web app). Biarkan kosong untuk guna data simpanan di bawah.
 const AI_URL='https://script.google.com/a/macros/uthm.edu.my/s/AKfycbxLxGySP7rAqeHuy5feBcYzh0eqnRtvECUTvVyzUaO4MHfFqt7JkbXF4iT-B0lDOu2G/exec';
+// Lalu pemilih akaun Google UTHM dahulu, supaya borang tidak dibuka dengan Gmail peribadi.
+const aiGo=q=>'https://accounts.google.com/AccountChooser?hd=uthm.edu.my&continue='+encodeURIComponent(AI_URL+q);
 const SHEET_URL='https://script.google.com/macros/s/AKfycbzG7W7n7NfYHJQ9RwsL6cQSNi8BiF8_gmqsdWJH-L03sUVGiIo54R7u0mVk84GStyhn/exec';
 // Data simpanan (sandaran) dibaca dari tab CLO MQF2024-2026 GRITT NEW CAD pada 1 Jan 2027.
 const RAW=`DAT10003|Ethics and Safety in Computing|0
@@ -369,7 +372,8 @@ if(keep&&L.some(c=>c.code===keep))sel.value=keep;return L}
 function aiTag(code){return''}
 function aiForm(c){if(!AI_URL)return'';return `<h2>Pengisytiharan</h2><p>Pilih kursus anda di atas, kemudian buka borang. Isytihar sama ada kursus menggunakan AI dalam PdP, tab AUTHOR yang ada bukti aktiviti AI, huraian ringkas aktiviti itu, dan status tugas SAS, AUTHOR dan Lesson Plan (Sudah atau Belum). <b>Wajib: muat naik Lesson Plan yang sudah ada ayat GRITT dan ayat AI dalam item 13.</b></p><p class="txt" style="background:var(--panel);border-left:4px solid var(--navy2);padding:10px 12px;border-radius:8px"><b>Tarikh akhir pengisytiharan: Jumaat, 8 Januari 2027 (minggu ulang kaji)</b></p>${BELUM?'<p class="txt" style="background:#fff7dc;border-left:4px solid var(--gold);padding:10px 12px;border-radius:8px">Masih ada tugas berstatus <b>Belum</b>. Buka semula borang dan tukar kepada Sudah selepas tugas itu siap.</p>':''}<div class="aibox"><div class="code">${esc(c.code)} · ${semName(c.sem)}</div><h3>${esc(c.name)}</h3>
 <p class="txt">Borang perlu log masuk akaun Google UTHM (e-mel @uthm.edu.my) dan hanya memaparkan kursus yang anda selaraskan. Jawapan dan e-mel anda disimpan terus dalam rekod Ketua Program. Anda boleh buka semula borang untuk mengubah jawapan, contohnya dari Belum kepada Sudah.</p>
-<p style="margin:14px 0 0"><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="${AI_URL}?isytihar=1${myCodes().includes(c.code)||KPU?'&code='+encodeURIComponent(c.code):''}">Buka borang pengisytiharan ${myCodes().includes(c.code)||KPU?esc(c.code):'kursus saya'}</a>${KPU?` <a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="${AI_URL}?isytihar=1&ringkasan=1">Ringkasan KP</a>`:''}</p></div>`}
+<p class="txt"><b>Guna akaun UTHM, bukan Gmail peribadi.</b> Jika Google minta sahkan akaun, pilih e-mel @uthm.edu.my dan tekan Continue. Jika masih keluar "Sorry, unable to open the file", buka halaman ini dalam tetingkap Incognito (Ctrl+Shift+N) dan log masuk dengan akaun UTHM.</p>
+<p style="margin:14px 0 0"><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="${esc(aiGo('?isytihar=1'+(myCodes().includes(c.code)||KPU?'&code='+encodeURIComponent(c.code):'')))}">Buka borang pengisytiharan ${myCodes().includes(c.code)||KPU?esc(c.code):'kursus saya'}</a>${KPU?` <a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="${esc(aiGo('?isytihar=1&ringkasan=1'))}">Ringkasan KP</a>`:''}</p></div>`}
 function show(code){const c=C.find(x=>x.code===code);
 if(!c){view.innerHTML='<p class="empty">Tiada kursus sepadan. Cuba taip kod seperti DAT21303 atau sebahagian nama kursus.</p>';return}
 const marks=c.clos.filter(x=>x.sc||x.gr);
@@ -406,7 +410,7 @@ function mineChips(){const el=document.getElementById('mine');const L=myCodes().
 el.hidden=false;el.innerHTML='<span>Kursus saya:</span>'+L.map(x=>{const c=C.find(y=>y.code===x);return `<button type="button" data-c="${x}" aria-pressed="${sel.value===x}">${x} ${esc(c.name)}</button>`}).join('')}
 document.getElementById('mine').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;q.value='';fill(b.dataset.c);sel.value=b.dataset.c;show(b.dataset.c)});
 boot();
-{const d=document.getElementById('intro');const go=document.getElementById('introGo');go.href=AI_URL+'?isytihar=1&intro=1';
+{const d=document.getElementById('intro');const go=document.getElementById('introGo');go.href=aiGo('?isytihar=1&intro=1');
 if(!HANTAR&&AI_URL&&d.showModal){d.showModal();d.addEventListener('cancel',e=>e.preventDefault())}}
 if(SHEET_URL){fetch(SHEET_URL+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{const L=(d.courses||[]).filter(c=>c&&c.code&&Array.isArray(c.clos)&&c.clos.length);if(!L.length){show(sel.value);return}C=L.map(c=>({code:String(c.code),name:String(c.name||''),sem:String(c.sem||''),clos:c.clos.map(x=>({n:String(x.n||''),plo:String(x.plo||''),sc:String(x.sc||''),gr:String(x.gr||''),asm:String(x.asm||''),txt:String(x.txt||''),sdg:String(x.sdg||'')}))}));
 const ss=[...new Set(C.map(c=>c.sem))].sort((a,b)=>a-b);sems.innerHTML=ss.map(s=>`<button type="button" data-s="${esc(s)}" aria-pressed="false">${esc(semName(s))}</button>`).join('');
